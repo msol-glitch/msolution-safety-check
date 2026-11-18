@@ -3247,7 +3247,7 @@ async function renderHz() {
   if (location.hash.slice(1) !== 'hazard') return;
   const L = HZ.list, ym = dstr(kstNow()).slice(0, 7), mon = L.filter(x => x.day.slice(0, 7) === ym && x.st !== '삭제');
   const cnt = s => L.filter(x => x.st === s).length;
-  const judged = L.filter(x => x.st !== '접수 대기' && x.st !== '삭제'), took = judged.filter(x => ['조치 중', '확인 대기', '종결'].indexOf(x.st) >= 0).length;
+  const judged = L.filter(x => x.kind !== '관리자' && x.st !== '접수 대기' && x.st !== '삭제'), took = judged.filter(x => ['조치 중', '확인 대기', '종결'].indexOf(x.st) >= 0).length;
   const rate = judged.length ? Math.round(took / judged.length * 100) : 0;
   const rows = HZ_F === '전체' ? L : L.filter(x => x.st === HZ_F);
   const today = dstr(kstNow());
@@ -3255,20 +3255,20 @@ async function renderHz() {
       <div class="${cnt('접수 대기') ? 'red' : ''}">접수 대기<strong>${num(cnt('접수 대기'))}건</strong></div>
       <div>조치 중<strong>${num(cnt('조치 중'))}건</strong></div>
       <div class="${cnt('확인 대기') ? 'red' : ''}">확인 대기 (C)<strong>${num(cnt('확인 대기'))}건</strong></div>
-      <div>${esc(ym.replace('-', '년 '))}월 제보<strong>${num(mon.length)}건</strong></div>
-      <div>채택률<strong>${rate}%</strong></div></div>
+      <div>${esc(ym.replace('-', '년 '))}월 제보<strong>${num(mon.length)}건</strong><small style="color:var(--mute)">관리자 ${num(mon.filter(x => x.kind === '관리자').length)} · 직원 ${num(mon.filter(x => x.kind !== '관리자').length)}</small></div>
+      <div>직원 제보 채택률<strong>${rate}%</strong></div></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px">${HZ_ST.concat('전체').map(s => `<button type="button" class="btn ${HZ_F === s ? '' : 'ghost'} sm" data-hf="${s}">${s} ${s === '전체' ? L.length : cnt(s)}</button>`).join('')}
       <span style="margin-left:auto;font-size:12.5px;color:var(--mute);align-self:center">흐름: 제보 → 접수(채택) P → 조치 D → 확인 C → 종결 후 수시평가 등록 A</span></div>
     ${rows.length ? `<table><thead><tr><th style="width:8%">번호</th><th style="width:9%">제보일</th><th style="width:7%">팀</th><th style="width:8%">위치</th><th>내용</th><th style="width:8%">사진</th><th style="width:9%">상태</th><th style="width:16%">기한 · 조치</th><th style="width:13%">처리</th></tr></thead><tbody>
       ${rows.map(x => { const i = L.indexOf(x), late = x.st === '조치 중' && x.due && x.due < today;
-        return `<tr><td class="c"><b>${esc(x.no)}</b></td><td class="c">${esc(x.time)}</td><td class="c">${esc(x.team)}</td><td class="c">${esc(x.place)}</td>
+        return `<tr><td class="c"><b>${esc(x.no)}</b></td><td class="c">${esc(x.time)}</td><td class="c">${esc(x.team)}<br><small style="color:${x.kind === '관리자' ? '#C2410C' : 'var(--mute)'}">${x.kind === '관리자' ? '관리자 ' + esc(x.who) : '직원 제보'}</small></td><td class="c">${esc(x.place)}</td>
         <td>${esc(x.text)}${x.tr ? `<br><small style="color:var(--mute)">번역: ${esc(x.tr)}</small>` : ''}${x.hist.length ? `<br><small style="color:var(--mute)">${x.hist.map(h => `${esc(h.time.slice(5, 10))} ${esc(h.op)}${h.memo ? ' — ' + esc(h.memo) : ''}`).join(' · ')}</small>` : ''}</td>
         <td class="c">${x.nph ? `<button type="button" class="btn ghost sm" data-hp="${i}">📷 ${x.nph}장</button>` : '—'}</td>
         <td class="c"><span class="pill" style="${HZ_PILL[x.st] || ''};white-space:nowrap">${esc(x.st)}</span></td>
         <td style="font-size:12.5px">${x.due ? `<span style="color:${late ? 'var(--bad)' : 'inherit'}">기한 ${esc(x.due)}${late ? ' (지남)' : ''}</span>` : ''}${x.act && x.act.date ? `<br>✅ ${esc(x.act.action.split('\n').pop())}<br><small>${esc(x.act.by)} · ${esc(x.act.date)}${x.act.photos ? ' · 📷' + x.act.photos : ''}</small>` : ''}</td>
         <td class="c">${hzBtns(x, i)}</td></tr>`; }).join('')}</tbody>
       <tfoot><tr><td colspan="8" class="c">합계</td><td class="c">${num(rows.length)}건</td></tr></tfoot></table>` : '<div class="doc"><p class="empty">해당 제보가 없습니다.</p></div>'}
-    <p class="note">채택하면 조치관리에 '위험제보' 줄이 생기고, 관리자 폰·PC [조치 입력]에 그대로 뜹니다. 같은 건이 참여형 위험성평가 후보('위험제보 개선필요')에도 자동으로 올라가니, 종결 후 [수시평가 등록]에서 등록하세요.
+    <p class="note">관리자 폰에서 올린 건(관리자 이름 표시)은 접수 없이 바로 '조치 중'으로 들어옵니다. 직원 제보만 채택·반려합니다. 채택하면 조치관리에 '위험제보' 줄이 생기고, 관리자 폰·PC [조치 입력]에 그대로 뜹니다. 같은 건이 참여형 위험성평가 후보('위험제보 개선필요')에도 자동으로 올라가니, 종결 후 [수시평가 등록]에서 등록하세요.
       삭제는 장난·부적절 건만 — 사진·글은 지워지고 번호·사유·처리자·날짜는 기록으로 남습니다. 반려·중복도 기록으로 남고, 직원 화면에는 '검토 완료'로 보입니다.</p>`;
   v.querySelectorAll('[data-hf]').forEach(b => b.onclick = () => { HZ_F = b.dataset.hf; renderHz(); });
   v.querySelectorAll('[data-hp]').forEach(b => b.onclick = () => hzPhotos(L[+b.dataset.hp]));
