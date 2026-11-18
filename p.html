@@ -3137,5 +3137,116 @@ $('tbmBigBtn').onclick = tbmBig; $('bigClose').onclick = () => $('bigDlg').close
   const btn = document.getElementById('actBtn'); if (btn) btn.onclick = open;
 })();
 </script>
+<script>
+/* 2026-11-18 대표 지시: 위험 제보 (직원 누구나) — 사진(필수, 최대 2장) + 위치 + 한 줄 → PC 접수 → 조치 → 수시평가
+ *  이름 없음(팀·기기번호만). 사진은 큰(1280px)·작은(320px) 두 벌로 올림. 우리 팀 제보 상태(검토 중·개선 중·개선 완료·검토 완료) 표시 */
+(() => {
+  const L = {
+    ko: { t: '위험 제보', s: '위험한 것 사진 찍어 보내기 · 이름 없음', send: '보내기', list: '우리 팀 제보', ph: '사진 (필수 · 최대 2장)', cam: '📷 사진 찍기', where: '어디인가요', what: '무엇이 위험한가요 (한 줄)', ex: '예: 통로에 기름이 흘러 미끄러움',
+      note: '이름은 받지 않습니다. 사람 얼굴이 나오지 않게 찍어 주세요.', ok: '보냈습니다. 고맙습니다!', sending: '보내는 중…', none: '최근 30일 우리 팀 제보가 없습니다.', mine: '내 제보', due: '기한', back: '← 닫기',
+      st: { '검토 중': '검토 중', '개선 중': '개선 중', '개선 완료': '개선 완료', '검토 완료': '검토 완료' }, more: '하나 더 보내기' },
+    zh: { t: '危险举报', s: '拍下危险情况并发送 · 匿名', send: '发送', list: '本组举报', ph: '照片（必填 · 最多2张）', cam: '📷 拍照', where: '在哪里', what: '有什么危险（一句话）', ex: '例：通道有油，容易滑倒',
+      note: '不收集姓名。请不要拍到人脸。', ok: '已发送，谢谢！', sending: '发送中…', none: '最近30天本组没有举报。', mine: '我的举报', due: '期限', back: '← 关闭',
+      st: { '검토 중': '审核中', '개선 중': '改善中', '개선 완료': '已改善', '검토 완료': '已审核' }, more: '再发一个' },
+    vi: { t: 'Báo nguy hiểm', s: 'Chụp ảnh điều nguy hiểm và gửi · Ẩn danh', send: 'Gửi', list: 'Báo cáo của tổ', ph: 'Ảnh (bắt buộc · tối đa 2)', cam: '📷 Chụp ảnh', where: 'Ở đâu', what: 'Nguy hiểm gì (một câu)', ex: 'VD: Lối đi có dầu, dễ trượt',
+      note: 'Không thu thập tên. Đừng chụp mặt người.', ok: 'Đã gửi. Cảm ơn bạn!', sending: 'Đang gửi…', none: 'Tổ chưa có báo cáo trong 30 ngày.', mine: 'Của tôi', due: 'Hạn', back: '← Đóng',
+      st: { '검토 중': 'Đang xem xét', '개선 중': 'Đang khắc phục', '개선 완료': 'Đã khắc phục', '검토 완료': 'Đã xem xét' }, more: 'Gửi thêm' },
+    km: { t: 'រាយការណ៍គ្រោះថ្នាក់', s: 'ថតរូបអ្វីដែលគ្រោះថ្នាក់ ហើយផ្ញើ · មិនបញ្ចេញឈ្មោះ', send: 'ផ្ញើ', list: 'របាយការណ៍ក្រុម', ph: 'រូបថត (ចាំបាច់ · អតិបរមា 2)', cam: '📷 ថតរូប', where: 'នៅឯណា', what: 'គ្រោះថ្នាក់អ្វី (មួយឃ្លា)', ex: 'ឧ. មានប្រេងនៅផ្លូវដើរ រអិល',
+      note: 'មិនយកឈ្មោះទេ។ សូមកុំថតមុខមនុស្ស។', ok: 'បានផ្ញើហើយ។ អរគុណ!', sending: 'កំពុងផ្ញើ…', none: 'ក្រុមមិនទាន់មានរបាយការណ៍ក្នុង 30 ថ្ងៃ។', mine: 'របស់ខ្ញុំ', due: 'ថ្ងៃកំណត់', back: '← បិទ',
+      st: { '검토 중': 'កំពុងពិនិត្យ', '개선 중': 'កំពុងកែលម្អ', '개선 완료': 'កែលម្អរួច', '검토 완료': 'ពិនិត្យរួច' }, more: 'ផ្ញើមួយទៀត' },
+    in: { t: 'Lapor bahaya', s: 'Foto hal berbahaya lalu kirim · Tanpa nama', send: 'Kirim', list: 'Laporan tim', ph: 'Foto (wajib · maks 2)', cam: '📷 Ambil foto', where: 'Di mana', what: 'Apa bahayanya (satu kalimat)', ex: 'Contoh: Ada oli di jalan, licin',
+      note: 'Nama tidak dikumpulkan. Jangan memotret wajah orang.', ok: 'Terkirim. Terima kasih!', sending: 'Mengirim…', none: 'Belum ada laporan tim dalam 30 hari.', mine: 'Milik saya', due: 'Batas', back: '← Tutup',
+      st: { '검토 중': 'Ditinjau', '개선 중': 'Diperbaiki', '개선 완료': 'Selesai diperbaiki', '검토 완료': 'Selesai ditinjau' }, more: 'Kirim lagi' },
+    ru: { t: 'Сообщить об опасности', s: 'Сфотографируйте опасность и отправьте · Анонимно', send: 'Отправить', list: 'Сообщения бригады', ph: 'Фото (обязательно · до 2)', cam: '📷 Сфотографировать', where: 'Где', what: 'Что опасно (одной фразой)', ex: 'Напр.: масло в проходе, скользко',
+      note: 'Имя не собирается. Не фотографируйте лица людей.', ok: 'Отправлено. Спасибо!', sending: 'Отправка…', none: 'За 30 дней сообщений нет.', mine: 'Моё', due: 'Срок', back: '← Закрыть',
+      st: { '검토 중': 'Рассматривается', '개선 중': 'Устраняется', '개선 완료': 'Устранено', '검토 완료': 'Рассмотрено' }, more: 'Отправить ещё' }
+  };
+  const PLACES = { 1: ['KA4', 'CE1/CT1', 'SV1'], 2: ['GN7', 'SP3k'], 3: ['밀링스코어링', 'PAB융착', 'SP3k'], 4: ['도장'] };
+  const COMMON = ['통로·창고', '휴게·화장실', '기타'];
+  const T = () => L[(typeof pubLang === 'function' && pubLang()) || 'ko'] || L.ko;
+  const sheet = document.createElement('section'); sheet.id = 'hzSheet';
+  sheet.style.cssText = 'display:none;position:fixed;inset:0;z-index:61;background:#F4F3EF;overflow:auto;padding:12px 14px 70px;box-sizing:border-box';
+  document.body.appendChild(sheet);
+  const box = 'background:#fff;border:1px solid #E7E5E0;border-radius:14px;padding:14px;margin-top:10px';
+  const inp = 'width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px;border:1px solid #CBD5E1;border-radius:10px';
+  const chip = on => `font:inherit;font-size:14px;padding:8px 11px;margin:0 6px 6px 0;border-radius:999px;border:1px solid ${on ? '#1B3A6B' : '#CBD5E1'};background:${on ? '#1B3A6B' : '#fff'};color:${on ? '#fff' : '#334155'}`;
+  const stColor = { '검토 중': '#64748B', '개선 중': '#EA580C', '개선 완료': '#15803D', '검토 완료': '#94A3B8' };
+  let tab = 'send', pics = [], place = '', LIST = null;
+  const resize = (file, max, q) => new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', q)); };
+    img.onerror = () => { URL.revokeObjectURL(u); no(new Error('사진을 읽을 수 없습니다')); }; img.src = u; });
+  const css = document.createElement('style'); css.textContent = 'body.hzon #mbotFab,body.hzon #mbotTip{display:none!important}'; document.head.appendChild(css);
+  const close = () => { sheet.style.display = 'none'; sheet.innerHTML = ''; document.body.style.overflow = ''; document.body.classList.remove('hzon'); };
+  function head() {
+    const t = T();
+    return `<div style="display:flex;align-items:center;gap:8px"><button type="button" id="hzBack" style="font:inherit;font-weight:700;border:1px solid #CBD5E1;background:#fff;border-radius:10px;padding:8px 12px">${esc(t.back)}</button><b style="font-size:18px">⚠ ${esc(t.t)}</b></div>
+      <div style="display:flex;gap:6px;margin-top:12px">${[['send', t.send], ['list', t.list]].map(([k, n]) => `<button type="button" data-tab="${k}" style="flex:1;font:inherit;font-weight:700;padding:10px;border-radius:10px;border:1px solid ${tab === k ? '#1B3A6B' : '#CBD5E1'};background:${tab === k ? '#1B3A6B' : '#fff'};color:${tab === k ? '#fff' : '#334155'}">${esc(n)}</button>`).join('')}</div>`;
+  }
+  function bind() { document.getElementById('hzBack').onclick = close; sheet.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); }); }
+  function draw() { if (tab === 'list') return drawList(); drawSend(); }
+  function drawSend() {
+    const t = T(), places = (PLACES[team] || []).concat(COMMON);
+    sheet.innerHTML = head() + `<div style="${box}">
+      <div style="font-size:14px;font-weight:700">${esc(t.ph)}</div>
+      <div id="hzPv" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"></div>
+      <label id="hzPL" style="display:block;text-align:center;margin-top:8px;border:2px dashed #94A3B8;border-radius:12px;padding:18px;font-weight:800;font-size:17px;color:#1B3A6B;background:#F8FAFC">${esc(t.cam)}<input id="hzP" type="file" accept="image/*" capture="environment" style="display:none"></label>
+      <div style="font-size:14px;font-weight:700;margin-top:14px">${esc(t.where)}</div>
+      <div style="margin-top:8px">${places.map(p => `<button type="button" data-pl="${esc(p)}" style="${chip(p === place)}">${esc(p)}</button>`).join('')}</div>
+      <label style="display:block;font-size:14px;font-weight:700;margin-top:10px">${esc(t.what)}<input id="hzT" maxlength="200" style="${inp};margin-top:6px" placeholder="${esc(t.ex)}"></label>
+      <div style="font-size:12.5px;color:#64748B;margin-top:8px">${esc(t.note)}</div>
+      <div id="hzM" style="margin-top:10px;font-size:15px;min-height:20px"></div>
+      <button type="button" id="hzS" style="margin-top:6px;width:100%;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:15px;background:#EA580C;color:#fff">${esc(t.send)}</button></div>`;
+    bind();
+    const $$ = id => document.getElementById(id);
+    const pv = () => { $$('hzPv').innerHTML = pics.map((p, i) => `<span style="position:relative"><img src="${p.s}" style="height:84px;border-radius:10px;border:1px solid #E2E8F0"><button type="button" data-rm="${i}" style="position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:26px;height:26px;background:#0F172A;color:#fff">×</button></span>`).join('');
+      $$('hzPv').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { pics.splice(+b.dataset.rm, 1); pv(); }); $$('hzPL').style.display = pics.length >= 2 ? 'none' : 'block'; };
+    pv();
+    $$('hzP').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      try { pics.push({ b: await resize(f, 1280, 0.75), s: await resize(f, 320, 0.6) }); pv(); } catch (er) { $$('hzM').style.color = '#B91C1C'; $$('hzM').textContent = er.message; } };
+    sheet.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { place = b.dataset.pl; const v = $$('hzT').value; drawSend(); document.getElementById('hzT').value = v; });
+    $$('hzS').onclick = async () => {
+      const m = $$('hzM'), text = $$('hzT').value.trim();
+      if (!pics.length) { m.style.color = '#B91C1C'; m.textContent = '📷 ' + t.ph; return; }
+      if (!place) { m.style.color = '#B91C1C'; m.textContent = t.where + '?'; return; }
+      if (text.length < 2) { m.style.color = '#B91C1C'; m.textContent = t.what; return; }
+      $$('hzS').disabled = true; m.style.color = '#334155'; m.textContent = t.sending;
+      try {
+        const o = await (await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ key: API_KEY, type: 'hzadd', team, dev: DEV, place, text, photos: pics }) })).json();
+        if (!o.ok) throw new Error(o.error || '실패');
+        pics = []; place = ''; LIST = null;
+        sheet.innerHTML = head() + `<div style="${box};text-align:center;padding:26px 14px"><div style="font-size:40px">🙏</div><b style="font-size:19px;display:block;margin-top:6px">${esc(t.ok)}</b>
+          <div style="color:#64748B;margin-top:6px">${esc(o.no)}</div>
+          <button type="button" id="hzMore" style="margin-top:16px;font:inherit;font-weight:700;border:1px solid #CBD5E1;background:#fff;border-radius:10px;padding:10px 16px">${esc(t.more)}</button></div>`;
+        bind(); document.getElementById('hzMore').onclick = () => { tab = 'send'; draw(); };
+      } catch (er) { m.style.color = '#B91C1C'; m.textContent = er.message; $$('hzS').disabled = false; }
+    };
+  }
+  async function drawList() {
+    const t = T();
+    sheet.innerHTML = head() + `<div style="${box}">…</div>`; bind();
+    try { if (!LIST) { const o = await (await fetch(`${ENDPOINT}?action=hzteam&team=${team}&dev=${DEV}`)).json(); if (!o.ok) throw new Error(o.error); LIST = o.list; } }
+    catch (e) { sheet.innerHTML = head() + `<div style="${box};color:#B91C1C">${esc(e.message)}</div>`; bind(); return; }
+    if (tab !== 'list') return;
+    sheet.innerHTML = head() + (LIST.length ? LIST.map(x => `<div style="${box};border-left:5px solid ${stColor[x.st] || '#64748B'}">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#64748B"><span>${esc(x.day)} · ${esc(x.place)}${x.mine ? ` · <b style="color:#1B3A6B">${esc(t.mine)}</b>` : ''}</span><b style="color:${stColor[x.st] || '#64748B'}">${esc(t.st[x.st] || x.st)}</b></div>
+        <div style="font-weight:700;margin-top:4px">${esc(x.text)}</div>
+        ${x.due ? `<div style="font-size:13px;color:#EA580C;margin-top:4px">${esc(t.due)} ${esc(x.due)}</div>` : ''}
+        ${x.done ? `<div style="font-size:13.5px;margin-top:6px;background:#F0FDF4;border-radius:8px;padding:7px 9px">✅ ${esc(x.done)}</div>` : ''}</div>`).join('')
+      : `<div style="${box};color:#64748B">${esc(t.none)}</div>`);
+    bind();
+  }
+  function open() { if (!team) return; tab = 'send'; sheet.style.display = 'block'; document.body.classList.add('hzon'); document.body.style.overflow = 'hidden'; draw(); }
+  window.hzOpen = open;
+  /* 홈 목록(직원·관리자 공통)에 '위험 제보' 줄 추가 — 기존 홈 그리기 뒤에 붙임 */
+  const ico = '<path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>';
+  const add = () => { const list = document.querySelector('#v19home .h19list'); if (!list || list.querySelector('#h19hz')) return;
+    const t = T(), b = document.createElement('button'); b.className = 'h19row'; b.id = 'h19hz';
+    b.innerHTML = `<span class="h19ic" style="background:#FDEEE3;color:#C2410C">${v19svg(ico)}</span><span class="h19x"><b>${esc(t.t)}</b><span>${esc(t.s)}</span></span>${v19svg(V19I.arrow, 16)}`;
+    b.onclick = open; const n = list.querySelector('[data-v="notice"]'); if (n && n.nextSibling) list.insertBefore(b, n.nextSibling); else list.appendChild(b); };
+  if (typeof v19home === 'function') { const _h = v19home; v19home = function () { const r = _h.apply(this, arguments); try { add(); } catch (e) {} return r; }; }
+  try { add(); } catch (e) {}
+})();
+</script>
 </body>
 </html>

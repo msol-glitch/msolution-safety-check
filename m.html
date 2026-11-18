@@ -836,6 +836,7 @@
   <div id="noticeView" class="hide"></div>
   <div id="praiseView" class="hide"></div>
   <div id="actView" class="hide"></div>
+  <div id="hzView" class="hide"></div>
   <div id="ppeView" class="hide"></div>
   <div id="riskView" class="hide"></div>
   <div id="soonView" class="hide"></div>
@@ -930,6 +931,7 @@ const NAV = [
   { key: 'stretch', name: '건강증진 스트레칭', ic: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 10l5 2 5-2M9 21l3-7 3 7"/>' },
   { key: 'praise', name: '보상 지급', ic: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>' },
   { key: 'actions', name: '조치관리', ic: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z"/>' },
+  { key: 'hazard', name: '위험 제보 접수', ic: '<path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>' },
   { key: 'risk', name: '참여형 위험성평가', ic: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' },
   { grp: '대표자 전용 · 별도 PIN' },
   { key: 'ceo1', name: '안전보건 관리 현황', ic: '<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>', lock: 1, soon: 'v7' },
@@ -963,10 +965,11 @@ async function start() {
   $('lock').classList.add('hide');
   lastUpd = kstNow(); nextAt = Date.now() + REF_MS;
   route(); offRefresh();
+  if (typeof hzLoad === 'function') hzLoad().catch(() => {});
   lastAna = Date.now(); loadAnalytics();
 }
 function showLock(msg) {
-  ['home', 'folder', 'actionsView', 'soonView', 'tbmView', 'noticeView', 'riskView', 'praiseView', 'ppeView', 'actView'].forEach(id => $(id).classList.add('hide'));
+  ['home', 'folder', 'actionsView', 'soonView', 'tbmView', 'noticeView', 'riskView', 'praiseView', 'ppeView', 'actView', 'hzView'].forEach(id => $(id).classList.add('hide'));
   $('lock').classList.remove('hide'); $('lockErr').textContent = msg || ''; $('pin').focus();
 }
 $('enter').onclick = () => { PIN = $('pin').value.trim(); start(); };
@@ -977,7 +980,7 @@ function route() {
   const key = location.hash.slice(1);
   const mk = document.querySelector('main'); if (['risk', 'patrol', '5s', 'tbm', 'dust', 'actions', 'notice', 'ppe'].indexOf(key) >= 0) mk.dataset.k = key; else delete mk.dataset.k;
   document.body.classList.remove('dash');
-  ['home', 'folder', 'actionsView', 'soonView', 'tbmView', 'noticeView', 'riskView', 'praiseView', 'ppeView', 'actView'].forEach(id => $(id).classList.add('hide'));
+  ['home', 'folder', 'actionsView', 'soonView', 'tbmView', 'noticeView', 'riskView', 'praiseView', 'ppeView', 'actView', 'hzView'].forEach(id => $(id).classList.add('hide'));
   renderNav(key);
   if (['dust', 'patrol', '5s'].indexOf(key) >= 0) { $('pageTitle').textContent = (FOLDERS.find(f => f.key === key) || {}).name; return openFolder(key); }
   if (key === 'stretch') { $('pageTitle').textContent = '건강증진 스트레칭'; return renderStretch(); }
@@ -988,6 +991,7 @@ function route() {
   if (key === 'risk') { $('pageTitle').textContent = '참여형 위험성평가'; return renderRisk(); }
   if (key === 'tbm') { $('pageTitle').textContent = 'TBM (작업 전 안전회의)'; return renderTbm(); }
   if (key === 'actions') { $('pageTitle').textContent = '조치관리'; return renderActions(); }
+  if (key === 'hazard') { $('pageTitle').textContent = '위험 제보 접수 · PDCA'; return renderHz(); }
   const n = NAV.find(x => x.key === key && (x.soon || x.off));
   if (n) { $('pageTitle').textContent = n.name; return renderSoon(n); }
   $('pageTitle').textContent = '오늘의 안전경영 현황';
@@ -1028,6 +1032,7 @@ function renderNav(cur) {
     if (k === 'dust') return s.dust.every(x => x.ok) ? '<span class="bd ok">정상</span>' : '<span class="bd w">청소 필요</span>';
     if (k === 'tbm') { const t = tbmToday(); if (t == null) return '<span class="bd n">연결 전</span>'; const dn = [...t].filter(x => !s.offL.has(x)).length, on = 9 - s.offL.size; return `<span class="bd ${dn >= on ? 'ok' : 'w'}">${dn}/${on}</span>`; }
     if (k === 'ppe') return ppeBadge();
+    if (k === 'hazard') return hzBadgeHtml();
     if (k === 'actions') return SUM.open ? `<span class="bd w">진행 ${SUM.open}</span>` : '<span class="bd ok">0</span>';
     return '';
   };
@@ -3217,6 +3222,123 @@ document.body.classList.add('corp');
 })();
 /* 인쇄 때 다른 코드가 body class를 통째로 바꿔도 테마 유지 */
 new MutationObserver(() => { if (!document.body.classList.contains('corp')) document.body.classList.add('corp'); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+</script>
+<script>
+/* ===== 2026-11-18 대표 지시: 위험 제보 접수 (PC · 관리자 PIN) =====
+ * 직원 제보 → [채택 · 중복 · 반려 · 삭제] → 채택 건은 조치관리로 → 조치 완료 후 [종결 · 재확인] → 수시평가 등록(참여형 위험성평가 후보)
+ * 기록은 지우지 않음(처리 1번 = 1줄). 삭제는 장난·부적절 건만: 사진·글만 지우고 번호·사유·처리자·날짜는 남김
+ */
+let HZ = null, HZ_F = '접수 대기';
+const HZ_ST = ['접수 대기', '조치 중', '확인 대기', '종결', '반려', '중복', '삭제'];
+const HZ_PILL = { '접수 대기': 'background:#FFEDD5;color:#C2410C', '조치 중': 'background:#FEF3C7;color:#92400E', '확인 대기': 'background:#DBEAFE;color:#1D4ED8',
+  '종결': 'background:#DCFCE7;color:#15803D', '반려': 'background:#F1F5F9;color:#475569', '중복': 'background:#F1F5F9;color:#475569', '삭제': 'background:#FEE2E2;color:#B91C1C' };
+async function hzLoad() { HZ = await api('action=hzlist'); hzBadge(); return HZ; }
+function hzBadgeHtml() {
+  if (!HZ) return '';
+  const n = HZ.list.filter(x => x.st === '접수 대기').length, c = HZ.list.filter(x => x.st === '확인 대기').length;
+  return n || c ? `<span class="bd w">${n ? '접수 ' + n : ''}${n && c ? '·' : ''}${c ? '확인 ' + c : ''}</span>` : '<span class="bd ok">0</span>';
+}
+function hzBadge() { try { renderNav(location.hash.slice(1)); } catch (e) {} }
+const hzPost = async body => { const o = await (await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ key: API_KEY, type: 'hzset', pin: PIN, ...body }) })).json(); if (!o.ok) throw new Error(o.error || '저장 실패'); return o; };
+async function renderHz() {
+  const v = $('hzView'); v.classList.remove('hide');
+  if (!HZ) v.innerHTML = emptyMsg('불러오는 중…');
+  try { await hzLoad(); } catch (e) { if (!HZ) { v.innerHTML = emptyMsg('불러오기 실패: ' + esc(e.message)); return; } }
+  if (location.hash.slice(1) !== 'hazard') return;
+  const L = HZ.list, ym = dstr(kstNow()).slice(0, 7), mon = L.filter(x => x.day.slice(0, 7) === ym && x.st !== '삭제');
+  const cnt = s => L.filter(x => x.st === s).length;
+  const judged = L.filter(x => x.st !== '접수 대기' && x.st !== '삭제'), took = judged.filter(x => ['조치 중', '확인 대기', '종결'].indexOf(x.st) >= 0).length;
+  const rate = judged.length ? Math.round(took / judged.length * 100) : 0;
+  const rows = HZ_F === '전체' ? L : L.filter(x => x.st === HZ_F);
+  const today = dstr(kstNow());
+  v.innerHTML = `<div class="sum" style="grid-template-columns:repeat(5,1fr)">
+      <div class="${cnt('접수 대기') ? 'red' : ''}">접수 대기<strong>${num(cnt('접수 대기'))}건</strong></div>
+      <div>조치 중<strong>${num(cnt('조치 중'))}건</strong></div>
+      <div class="${cnt('확인 대기') ? 'red' : ''}">확인 대기 (C)<strong>${num(cnt('확인 대기'))}건</strong></div>
+      <div>${esc(ym.replace('-', '년 '))}월 제보<strong>${num(mon.length)}건</strong></div>
+      <div>채택률<strong>${rate}%</strong></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px">${HZ_ST.concat('전체').map(s => `<button type="button" class="btn ${HZ_F === s ? '' : 'ghost'} sm" data-hf="${s}">${s} ${s === '전체' ? L.length : cnt(s)}</button>`).join('')}
+      <span style="margin-left:auto;font-size:12.5px;color:var(--mute);align-self:center">흐름: 제보 → 접수(채택) P → 조치 D → 확인 C → 종결 후 수시평가 등록 A</span></div>
+    ${rows.length ? `<table><thead><tr><th style="width:8%">번호</th><th style="width:9%">제보일</th><th style="width:7%">팀</th><th style="width:8%">위치</th><th>내용</th><th style="width:8%">사진</th><th style="width:9%">상태</th><th style="width:16%">기한 · 조치</th><th style="width:13%">처리</th></tr></thead><tbody>
+      ${rows.map(x => { const i = L.indexOf(x), late = x.st === '조치 중' && x.due && x.due < today;
+        return `<tr><td class="c"><b>${esc(x.no)}</b></td><td class="c">${esc(x.time)}</td><td class="c">${esc(x.team)}</td><td class="c">${esc(x.place)}</td>
+        <td>${esc(x.text)}${x.tr ? `<br><small style="color:var(--mute)">번역: ${esc(x.tr)}</small>` : ''}${x.hist.length ? `<br><small style="color:var(--mute)">${x.hist.map(h => `${esc(h.time.slice(5, 10))} ${esc(h.op)}${h.memo ? ' — ' + esc(h.memo) : ''}`).join(' · ')}</small>` : ''}</td>
+        <td class="c">${x.nph ? `<button type="button" class="btn ghost sm" data-hp="${i}">📷 ${x.nph}장</button>` : '—'}</td>
+        <td class="c"><span class="pill" style="${HZ_PILL[x.st] || ''};white-space:nowrap">${esc(x.st)}</span></td>
+        <td style="font-size:12.5px">${x.due ? `<span style="color:${late ? 'var(--bad)' : 'inherit'}">기한 ${esc(x.due)}${late ? ' (지남)' : ''}</span>` : ''}${x.act && x.act.date ? `<br>✅ ${esc(x.act.action.split('\n').pop())}<br><small>${esc(x.act.by)} · ${esc(x.act.date)}${x.act.photos ? ' · 📷' + x.act.photos : ''}</small>` : ''}</td>
+        <td class="c">${hzBtns(x, i)}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td colspan="8" class="c">합계</td><td class="c">${num(rows.length)}건</td></tr></tfoot></table>` : '<div class="doc"><p class="empty">해당 제보가 없습니다.</p></div>'}
+    <p class="note">채택하면 조치관리에 '위험제보' 줄이 생기고, 관리자 폰·PC [조치 입력]에 그대로 뜹니다. 같은 건이 참여형 위험성평가 후보('위험제보 개선필요')에도 자동으로 올라가니, 종결 후 [수시평가 등록]에서 등록하세요.
+      삭제는 장난·부적절 건만 — 사진·글은 지워지고 번호·사유·처리자·날짜는 기록으로 남습니다. 반려·중복도 기록으로 남고, 직원 화면에는 '검토 완료'로 보입니다.</p>`;
+  v.querySelectorAll('[data-hf]').forEach(b => b.onclick = () => { HZ_F = b.dataset.hf; renderHz(); });
+  v.querySelectorAll('[data-hp]').forEach(b => b.onclick = () => hzPhotos(L[+b.dataset.hp]));
+  v.querySelectorAll('[data-ho]').forEach(b => b.onclick = () => hzForm(L[+b.dataset.hi], b.dataset.ho));
+}
+function hzBtns(x, i) {
+  const b = (op, cls) => `<button type="button" class="btn ${cls || 'ghost'} sm" style="margin:2px;white-space:nowrap" data-hi="${i}" data-ho="${op}">${op === '수시평가' ? '수시평가 등록' : op}</button>`;
+  if (x.st === '접수 대기') return b('채택', ' ') + b('중복') + b('반려') + b('삭제');
+  if (x.st === '반려' || x.st === '중복') return b('채택') + b('삭제');
+  if (x.st === '확인 대기') return b('종결', ' ') + b('재확인');
+  if (x.st === '조치 중') return b('조치 입력') + b('재확인');
+  if (x.st === '종결') return b('수시평가');
+  return '';
+}
+async function hzPhotos(x) {
+  const wrap = document.createElement('div'); wrap.className = 'pp-modal';
+  wrap.innerHTML = `<div class="card"><h2>${esc(x.no)} 제보 사진 <small>${esc(x.team)} · ${esc(x.place)} · ${esc(x.time)}</small></h2><p style="margin:4px 0 10px">${esc(x.text)}</p>
+    <div id="hzPh" style="display:flex;gap:10px;flex-wrap:wrap">불러오는 중…</div><div style="text-align:right;margin-top:10px"><button type="button" class="btn ghost" id="hzPx">닫기</button></div></div>`;
+  document.body.appendChild(wrap); $('hzPx').onclick = () => wrap.remove();
+  const out = [];
+  for (let k = 0; k < x.nph; k++) { try { const d = await api(`action=hzphoto&no=${encodeURIComponent(x.no)}&k=${k}&size=b`); out.push(d.data); } catch (e) { out.push(''); } }
+  if (!document.body.contains(wrap)) return;
+  $('hzPh').innerHTML = out.map(u => u ? `<img src="${u}" style="max-width:100%;max-height:60vh;border:1px solid var(--line)">` : '<span class="note">사진을 불러오지 못했습니다</span>').join('');
+}
+function hzForm(x, op) {
+  if (op === '조치 입력') { location.hash = 'actions'; return; }
+  if (op === '수시평가') { location.hash = 'risk'; return; }
+  const inp = 'font:inherit;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;box-sizing:border-box';
+  const today = dstr(kstNow()), plus = n => dstr(new Date(kstNow().getTime() + n * 864e5));
+  const teams = ['조립1팀', '조립2팀', '조립3팀', '도장팀'];
+  const T = { '채택': '채택 — 개선 조치로 넘기기 (P 계획)', '중복': '중복 — 기존 제보에 연결', '반려': '반려 — 안전 개선 대상 아님', '삭제': '삭제 — 장난·부적절 제보', '종결': '종결 — 조치 확인 완료 (C)', '재확인': '재확인 — 조치 미흡, 다시 조치 (PDCA 재순환)' };
+  const body = {
+    '채택': `<div style="display:flex;gap:10px;flex-wrap:wrap"><label style="font-size:13px">조치 팀<select id="hzTm" style="display:block;${inp}">${teams.map(t => `<option ${t === x.team ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label style="font-size:13px">개선 기한<input id="hzDue" type="date" min="${today}" value="${plus(3)}" style="display:block;${inp}"></label>
+        <span style="align-self:flex-end;display:flex;gap:4px">${[['즉시', 0], ['3일', 3], ['7일', 7]].map(([n, d]) => `<button type="button" class="btn ghost sm" data-dd="${d}">${n}</button>`).join('')}</span></div>
+      <label style="display:block;font-size:13px;margin-top:8px">조치 항목 이름 (비우면 제보 내용 그대로)<input id="hzTi" maxlength="80" style="width:100%;${inp}" placeholder="${esc(x.text)}"></label>
+      <label style="display:block;font-size:13px;margin-top:8px">조치 지시 (선택)<input id="hzMe" maxlength="150" style="width:100%;${inp}" placeholder="예: 바닥 기름 제거 후 누유 원인 확인"></label>`,
+    '중복': `<label style="font-size:13px">연결할 제보번호<input id="hzTo" list="hzToL" style="display:block;${inp}" placeholder="H-26-003"></label><datalist id="hzToL">${HZ.list.filter(y => y.no !== x.no && y.st !== '삭제').slice(0, 40).map(y => `<option value="${esc(y.no)}">${esc(y.place)} · ${esc(y.text)}</option>`).join('')}</datalist>
+      <label style="display:block;font-size:13px;margin-top:8px">메모 (선택)<input id="hzMe" maxlength="150" style="width:100%;${inp}"></label>`,
+    '반려': `<label style="display:block;font-size:13px">반려 사유 (필수 · 기록으로 남음, 직원 화면에는 '검토 완료'로만 표시)<input id="hzMe" maxlength="150" style="width:100%;${inp}" placeholder="예: 안전 외 사항 — 총무에 전달"></label>`,
+    '삭제': `<p class="note" style="margin-top:0">사진은 드라이브 휴지통으로, 글은 '(삭제됨)'으로 바뀝니다. 번호·사유·처리자·날짜는 남습니다. 되돌릴 수 없습니다.</p>
+      <div>${(HZ.delWhy || []).map(w => `<label style="margin-right:12px;font-size:14px"><input type="radio" name="hzW" value="${esc(w)}"> ${esc(w)}</label>`).join('')}</div>`,
+    '종결': `<p style="margin:0 0 8px;font-size:14px">조치: <b>${esc(x.act ? x.act.action.split('\n').pop() : '')}</b> (${esc(x.act ? x.act.by + ' · ' + x.act.date : '')})</p>
+      <label style="display:block;font-size:13px">확인 메모 (선택)<input id="hzMe" maxlength="150" style="width:100%;${inp}" placeholder="예: 현장 확인, 재발 없음"></label>
+      <p class="note">종결 뒤 [수시평가 등록]에서 이 건(위험제보 개선필요)을 등록하면 위험성평가 10.수시평가에 올라갑니다.</p>`,
+    '재확인': `<label style="display:block;font-size:13px">미흡한 점 (필수)<input id="hzMe" maxlength="150" style="width:100%;${inp}" placeholder="예: 기름은 닦았으나 누유 원인 미조치"></label>
+      <label style="font-size:13px;display:inline-block;margin-top:8px">새 기한<input id="hzDue" type="date" min="${today}" value="${plus(3)}" style="display:block;${inp}"></label>
+      <p class="note">조치관리에 '재확인' 줄이 새로 생겨 다시 조치 입력 대상이 됩니다(기존 기록은 그대로).</p>`
+  }[op];
+  const wrap = document.createElement('div'); wrap.className = 'pp-modal';
+  wrap.innerHTML = `<div class="card"><h2>${esc(T[op] || op)} <small>${esc(x.no)} · ${esc(x.team)} · ${esc(x.place)}</small></h2>
+    <p style="margin:4px 0 10px;font-size:14px"><b>${esc(x.text)}</b>${x.tr ? `<br><small>번역: ${esc(x.tr)}</small>` : ''}</p>${body}
+    <label style="display:block;font-size:13px;margin-top:8px">처리자<input id="hzBy" list="hzByL" maxlength="20" value="이민희" style="display:block;${inp}"></label>
+    <datalist id="hzByL"><option>이민희</option><option>이성희</option><option>조찬형</option><option>강연식</option></datalist>
+    <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px"><span id="hzM" style="margin-right:auto;font-size:13px;color:var(--bad)"></span>
+      <button type="button" class="btn ghost" id="hzX">닫기</button><button type="button" class="btn" id="hzS" ${op === '삭제' ? 'style="background:#B91C1C;border-color:#B91C1C"' : ''}>${esc(op)} 저장</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelectorAll('[data-dd]').forEach(b => b.onclick = () => { $('hzDue').value = plus(+b.dataset.dd); });
+  $('hzX').onclick = () => wrap.remove();
+  $('hzS').onclick = async () => {
+    const m = $('hzM'), g = id => ($(id) || {}).value || '', w = wrap.querySelector('input[name="hzW"]:checked');
+    if (op === '삭제' && !w) { m.textContent = '삭제 사유를 골라 주세요'; return; }
+    if (op === '삭제' && !confirm(`${x.no} 제보의 사진과 글을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`)) return;
+    $('hzS').disabled = true; m.style.color = 'var(--mute)'; m.textContent = '저장 중…';
+    try {
+      await hzPost({ no: x.no, op, by: g('hzBy').trim(), team: g('hzTm'), due: g('hzDue'), title: g('hzTi').trim(), memo: g('hzMe').trim(), to: g('hzTo').trim().toUpperCase(), why: w ? w.value : '' });
+      wrap.remove(); ACTS = null; renderHz();
+    } catch (er) { m.style.color = 'var(--bad)'; m.textContent = er.message; $('hzS').disabled = false; }
+  };
+}
 </script>
 </body>
 </html>
