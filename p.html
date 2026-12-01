@@ -45,6 +45,7 @@
   input[type=text],textarea{width:100%;font:inherit;padding:11px;border:1px solid #CBD5E1;border-radius:10px;background:#fff}
   textarea{min-height:64px;resize:vertical}
   .note textarea{border-color:var(--bad);background:#FFFBF8}
+  .lnp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;align-items:center}.lnp small{color:#9A3412;font-weight:700}.lnp button{border:1px solid #CBD5E1;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px}.lnp button.on{background:#9A3412;color:#fff;border-color:#9A3412}
   .etc{margin:4px 0 10px}
   .who{display:grid;gap:8px}
   .who button{font:inherit;text-align:left;padding:12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;cursor:pointer}
@@ -880,7 +881,7 @@ function open(t) {
     <div class="card"><h2>${g} <span><span class="cnt" id="cnt${gi}">0/${items.length}</span> <button class="gall" data-gall="${gi}">모두 양호</button></span></h2>
       ${items.map(it => `<div class="it" data-id="${it[0]}" data-g="${gi}">
         <div class="q"><span class="mk"></span><div class="t">${it[1]}</div>${it[2] ? `<button class="law" data-law="${it[0]}">근거</button>` : ''}</div>
-        <div class="note"><textarea maxlength="200" placeholder="개선이 필요한 내용을 적어주세요 (필수)"></textarea></div>
+        <div class="note"><div class="lnp" data-lnp="${it[0]}"><small>어느 라인?</small>${lnOpts().map(n => `<button type="button" data-ln="${n}">${n}</button>`).join('')}</div><textarea maxlength="200" placeholder="개선이 필요한 내용을 적어주세요 (필수)"></textarea></div>
       </div>`).join('')}
       ${t === 'patrol' ? `<div class="etc"><input type="text" maxlength="150" data-etc="${g}" placeholder="기타 (있을 때만)"></div>` : ''}
     </div>`).join('');
@@ -900,6 +901,10 @@ function open(t) {
     updateProg();
   });
   document.querySelectorAll('[data-law]').forEach(b => b.onclick = () => showLaw(b.dataset.law));
+  lnSel = {};
+  document.querySelectorAll('[data-lnp]').forEach(w => w.querySelectorAll('[data-ln]').forEach(b => b.onclick = () => {   // 지적 라인 선택 → 트윈 설비 연결용
+    lnSel[w.dataset.lnp] = b.dataset.ln; w.querySelectorAll('[data-ln]').forEach(x => x.classList.toggle('on', x === b));
+  }));
   $('signCard').style.display = '';
   $('instrCard').style.display = t === 'patrol' ? '' : 'none'; $('instr').value = '';
   initPad(); updateSign();
@@ -913,6 +918,8 @@ function setWho(n, fromInput) {
   updateSign();
 }
 
+let lnSel = {};
+function lnOpts() { return Object.values(TBM_LINE).filter(l => l.team === team).map(l => l.name).concat(['팀 공통']); }   // 개선 필요 시 라인 선택지 (트윈 연결)
 function allItems() { return (type === 'patrol' ? PATROL : FIVE).flatMap(([g, items], gi) => items.map(it => ({ g, gi, id: it[0], label: it[1] }))); }
 function updateProg() {
   const items = allItems();
@@ -999,8 +1006,11 @@ $('submit').onclick = async () => {
     const el = document.querySelector(`[data-id="${i.id}"]`);
     return { g: i.g, id: i.id, label: i.label, r: answers[i.id], note: answers[i.id] === 'X' ? el.querySelector('textarea').value.trim() : '' };
   });
+  const noLine = rows.find(r => r.r === 'X' && !lnSel[r.id]);
+  if (noLine) { document.querySelector(`[data-lnp="${noLine.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' }); return msg.textContent = '개선 필요 항목은 어느 라인인지 골라 주세요.'; }
   const noNote = rows.find(r => r.r === 'X' && !r.note);
   if (noNote) { document.querySelector(`[data-id="${noNote.id}"] textarea`).focus(); return msg.textContent = '개선 필요 항목은 내용을 꼭 적어주세요.'; }
+  rows.forEach(r => { if (r.r === 'X' && r.note) r.note = `[${lnSel[r.id]}] ` + r.note; });   // 라인을 내용 앞에 붙여 저장 (서버 수정 없이 트윈·조치관리까지 전달)
   let sign = '';
   {
     sign = savedSign || (padDirty ? exportSign() : '');
