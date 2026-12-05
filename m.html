@@ -934,9 +934,9 @@ const NAV = [
   { key: 'hazard', name: '위험 제보 접수', ic: '<path d="M12 3l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>' },
   { key: 'risk', name: '참여형 위험성평가', ic: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' },
   { grp: '대표자 전용 · 별도 PIN' },
-  { key: 'ceo1', name: '안전보건 관리 현황', ic: '<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>', lock: 1, soon: 'v7' },
-  { key: 'ceo2', name: '증빙 자동매핑', ic: '<path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/>', lock: 1, soon: 'v7' },
-  { key: 'ceo3', name: '반기 이행점검', ic: '<path d="M7 3h7l4 4v14H7z"/><path d="M10 13l2 2 4-4"/>', lock: 1, soon: 'v7' },
+  { key: 'ceo1', name: '안전보건 관리 현황', ic: '<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h3"/>', ceo: 'sig' },
+  { key: 'ceo2', name: '개인별 정기교육', ic: '<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/>', ceo: 'edu' },
+  { key: 'ceo3', name: '반기 확정본', ic: '<path d="M7 3h7l4 4v14H7z"/><path d="M10 13l2 2 4-4"/>', ceo: 'snap' },
   { grp: '준비 중' },
   { key: 'plt', name: 'PLT 관리대장', ic: ICON.plt, off: 1 }
 ];
@@ -992,6 +992,7 @@ function route() {
   if (key === 'tbm') { $('pageTitle').textContent = 'TBM (작업 전 안전회의)'; return renderTbm(); }
   if (key === 'actions') { $('pageTitle').textContent = '조치관리'; return renderActions(); }
   if (key === 'hazard') { $('pageTitle').textContent = '위험 제보 접수 · PDCA'; return renderHz(); }
+  { const c = NAV.find(x => x.key === key && x.ceo); if (c) { $('pageTitle').textContent = '대표자 전용 · ' + c.name; return renderCeo(c); } }   /* v27 대표자 전용 */
   const n = NAV.find(x => x.key === key && (x.soon || x.off));
   if (n) { $('pageTitle').textContent = n.name; return renderSoon(n); }
   $('pageTitle').textContent = '오늘의 안전경영 현황';
@@ -1274,6 +1275,14 @@ function actForm(a) {
   };
 }
 
+/* v27 (2026-12-05 대표 직권): 대표자 전용 — c.html(대표자 PIN 별도)을 본문 안에 띄움, 데이터는 대표자 PIN이 맞을 때만 서버가 보냄 */
+function renderCeo(n) {
+  const v = $('soonView'); v.classList.remove('hide');
+  let f = $('ceoFrame');
+  if (!f) { v.innerHTML = '<iframe id="ceoFrame" title="대표자 전용" style="width:100%;height:calc(100vh - 150px);min-height:640px;border:0;background:#0B1220;display:block"></iframe>'; f = $('ceoFrame'); f.src = 'c.html#tab=' + n.ceo; }
+  else if (!/c\.html/.test(f.src)) f.src = 'c.html#tab=' + n.ceo;
+  else { try { f.contentWindow.location.hash = 'tab=' + n.ceo; } catch (e) { f.src = 'c.html#tab=' + n.ceo; } }
+}
 function renderSoon(n) {
   const v = $('soonView'); v.classList.remove('hide');
   const msg = { tbm: ['TBM (작업 전 안전회의)', '라인별 오늘의 안전 주제 3개 자동 표시, 참석·결근 확인, 진행자 서명, 월간 TBM 일지 출력. 다음 버전(v6)에서 연결됩니다.'],

@@ -42,6 +42,38 @@ tfoot td{background:#E2E8F0;font-weight:700}
 #sigOv{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:30;display:flex;align-items:center;justify-content:center}
 #sigOv .bx{background:#fff;padding:16px;width:520px}#sigPad{border:1px solid #94A3B8;width:488px;height:180px;touch-action:none;background:#fff}
 .edu th{text-align:right}.edu th:nth-child(-n+2){text-align:left}.edu td.n{text-align:right;font-variant-numeric:tabular-nums}.lackc{color:#B91C1C;font-weight:700}
+
+/* ===== 다크 관제 테마 + 깜빡임 신호 (12/05 대표 지시) ===== */
+body{background:#0B1220;color:#E2E8F0}
+#lock{background:#111A2E;border-color:#23304A}#lock p{color:#94A3B8}#lock input{background:#0B1220;color:#fff;border-color:#334155}
+.btn{background:#111A2E;color:#E2E8F0;border-color:#475569}.btn.p{background:#EA580C;border-color:#EA580C;color:#fff}.btn.r{background:transparent}
+.hd{background:linear-gradient(90deg,#0F172A,#13213B);border:1px solid #23304A}
+.tabs{border-bottom-color:#334155}.tabs button{color:#94A3B8}.tabs button.on{color:#fff}
+.k{background:#111A2E;border-color:#23304A;position:relative}.k i{color:#94A3B8}.k b{color:#F8FAFC}.k.od b{color:#F87171}.k.on{outline:2px solid #EA580C}
+.card{background:#111A2E;border-color:#23304A}.card h2{border-bottom-color:#334155;color:#F8FAFC}
+.wk>div{border-bottom-color:#1E293B}.wk>div:hover{background:#16223A}
+th{background:#0F172A;color:#CBD5E1;border-bottom:1px solid #334155}td{border-bottom-color:#1E293B}
+tr.cat td{background:#0E1830;color:#93C5FD}tbody tr.it:hover td{background:#16223A}tfoot td{background:#0F172A;color:#CBD5E1}
+.ty-must{background:#E2E8F0;color:#0F172A}.ty-cond{border-color:#93C5FD;color:#93C5FD}.ty-own{border-color:#94A3B8;color:#94A3B8}
+.s-ok{background:rgba(59,130,246,.16);color:#93C5FD}.s-rec{background:rgba(234,179,8,.15);color:#FDE047}.s-bad{background:rgba(249,115,22,.16);color:#FDBA74}
+.s-od{background:rgba(239,68,68,.2);color:#FCA5A5}.s-unk{background:rgba(148,163,184,.14);color:#94A3B8}.s-lack{background:rgba(245,158,11,.16);color:#FCD34D}
+.ft,.note{color:#94A3B8}
+#dw{background:#0F172A;border-left-color:#EA580C;color:#E2E8F0}#dw h3{background:#0B1220}.ev{border-color:#23304A;background:#111A2E}.ev .m{color:#94A3B8}
+.f label{color:#94A3B8}.f input,.f select,.f textarea{background:#0B1220;color:#E2E8F0;border-color:#334155}
+.lackc{color:#F87171}.edu td{color:#E2E8F0}
+#sigOv .bx{background:#111A2E}
+/* 신호등 점 */
+.lt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.lt-ok{background:#3B82F6;box-shadow:0 0 8px #3B82F6}
+.lt-rec{background:#EAB308;box-shadow:0 0 8px #EAB308;animation:bl 2.4s ease-in-out infinite}
+.lt-bad{background:#F97316;box-shadow:0 0 10px #F97316;animation:bl 1.4s ease-in-out infinite}
+.lt-od{background:#EF4444;box-shadow:0 0 14px #EF4444;animation:bl .7s ease-in-out infinite}
+.lt-lack{background:#F59E0B;box-shadow:0 0 8px #F59E0B;animation:bl 1.8s ease-in-out infinite}
+.lt-unk{background:#475569}
+@keyframes bl{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.8)}}
+.k .lt{position:absolute;right:12px;top:12px;width:13px;height:13px}
+tr.it.r-od td:first-child{box-shadow:inset 3px 0 0 #EF4444}tr.it.r-bad td:first-child{box-shadow:inset 3px 0 0 #F97316}
+@media (prefers-reduced-motion:reduce){.lt{animation:none!important}}
 @media print{body{background:#fff}.wrap,#dw,#sigOv{display:none!important}}
 </style></head><body>
 <div id="lock"><h1>대표자 전용</h1><p>안전보건 관리 현황 · 대표자 PIN을 입력하세요 (5회 틀리면 10분 잠금)</p>
@@ -128,19 +160,22 @@ const addM = (d, m) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCMonth(x.g
 let PIN = '', D = null, FLT = 'all', SIG = '';
 try { PIN = sessionStorage.getItem('ms_ceo_pin') || ''; } catch (e) {}
 async function api(op, body) {
-  const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'ceo', op, pin: PIN }, body || {})) });
-  const o = await r.json(); if (!o.ok) { if (o.auth === false) { try { sessionStorage.removeItem('ms_ceo_pin'); } catch (e) {} } throw new Error(o.error || '오류'); } return o;
+  const send = () => fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'ceo', op, pin: PIN }, body || {})) }).then(r => r.text());
+  let x = await send(); if (x.trim()[0] !== '{') { await new Promise(ok => setTimeout(ok, 1500)); x = await send(); }   // 구글 안내 페이지 응답 시 1번 다시
+  let o; try { o = JSON.parse(x); } catch (e) { throw new Error('서버 응답 오류 — 잠시 후 다시 시도해 주세요'); } if (!o.ok) { if (o.auth === false) { try { sessionStorage.removeItem('ms_ceo_pin'); } catch (e) {} } throw new Error(o.error || '오류'); } return o;
 }
 async function open_() {
   $('lkMsg').textContent = '확인 중…';
   try { D = await api('load'); try { sessionStorage.setItem('ms_ceo_pin', PIN); } catch (e) {}
-    $('lock').classList.add('hide'); $('app').classList.remove('hide'); draw(); $('lkMsg').textContent = '';
+    $('lock').classList.add('hide'); $('app').classList.remove('hide'); draw(); $('lkMsg').textContent = ''; tabFromHash();
     if (D.sig) api('sigget').then(o => SIG = o.data).catch(() => {});
   } catch (e) { $('lkMsg').textContent = e.message; $('lock').classList.remove('hide'); $('app').classList.add('hide'); }
 }
 $('go').onclick = () => { PIN = $('pin').value.trim(); open_(); };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
 if (PIN) open_();
+function tabFromHash() { const m = /tab=(\w+)/.exec(location.hash); const b = m && document.querySelector(`[data-tab="${m[1]}"]`); if (b && D) b.click(); }
+window.addEventListener('hashchange', tabFromHash);
 setInterval(() => { if (D && $('dw').classList.contains('hide')) api('load').then(o => { D = o; draw(); }).catch(() => {}); }, 300000);
 
 /* ----- 상태 판정 ----- */
@@ -164,17 +199,17 @@ function draw() {
   const cnt = k => ITEMS.filter(r => S[r[0]].s === k).length;
   $('hdR').innerHTML = `자동 갱신 5분 · 마지막 ${esc(D.now)}<br>기록 충족 기준 ${D.std.rate}% · 최근 30일 가동 ${D.auto.workDays}일`;
   const K = [['all', '관리 항목', ITEMS.length, ''], ['ok', '이행 (대표 확정)', cnt('ok'), 'ok'], ['rec', '기록 충족 · 확정 대기', cnt('rec'), 'rec'], ['bad', '보완 계획', cnt('bad'), 'bad'], ['od', '기한 경과', cnt('od'), 'od'], ['lack', '기록 부족', cnt('lack'), 'lack'], ['unk', '검토 중', cnt('unk'), '']];
-  $('kp').innerHTML = K.map(([k, l, n, c]) => `<div class="k ${c} ${FLT === k ? 'on' : ''}" data-f="${k}"><i>${l}</i><b>${n}</b></div>`).join('');
+  $('kp').innerHTML = K.map(([k, l, n, c]) => `<div class="k ${c} ${FLT === k ? 'on' : ''}" data-f="${k}">${k !== 'all' && n ? `<span class="lt lt-${k}"></span>` : ''}<i>${l}</i><b>${n}</b></div>`).join('');
   $('kp').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FLT = b.dataset.f; draw(); });
   const weak = ITEMS.filter(r => ['od', 'bad', 'lack'].includes(S[r[0]].s)).sort((a, b) => ['od', 'bad', 'lack'].indexOf(S[a[0]].s) - ['od', 'bad', 'lack'].indexOf(S[b[0]].s));
-  $('weak').innerHTML = weak.length ? weak.map(r => { const s = S[r[0]]; return `<div data-i="${r[0]}"><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span><b>${esc(r[1])}</b>${s.plan ? `담당 ${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}` : s.why ? esc(s.why) : s.auto ? esc(s.auto.text) : ''}</div>`; }).join('') : '<div>취약 항목이 없습니다</div>';
+  $('weak').innerHTML = weak.length ? weak.map(r => { const s = S[r[0]]; return `<div data-i="${r[0]}"><span class="lt lt-${s.s}"></span><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span><b>${esc(r[1])}</b>${s.plan ? `담당 ${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}` : s.why ? esc(s.why) : s.auto ? esc(s.auto.text) : ''}</div>`; }).join('') : '<div>취약 항목이 없습니다</div>';
   let html = '', pend = null, shown = 0;
   R.forEach(r => { if (r.length === 1) { pend = r[0]; return; } const s = S[r[0]]; if (FLT !== 'all' && s.s !== FLT) return;
     if (pend) { html += `<tr class="cat"><td colspan="6">${esc(pend)}</td></tr>`; pend = null; } shown++;
     const auto = s.auto ? `<span class="c ${s.auto.pct >= D.std.rate ? 's-rec' : 's-lack'}">${s.auto.pct >= D.std.rate ? '기록 충족' : '기록 부족'}</span><br>${esc(s.auto.text)} (${s.auto.pct}%)` : '';
     const ev = s.evs.length ? `<div>증빙 ${s.evs.length}건 · 최근 ${esc(s.evs[s.evs.length - 1].day)}</div>` : (s.auto ? '' : '<span style="color:#94A3B8">증빙 없음</span>');
     const right = s.s === 'ok' ? `대표 확정 ${esc(s.conf.time)}` : s.plan ? `${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}${s.plan.memo ? ' · ' + esc(s.plan.memo) : ''}` : s.why ? esc(s.why) : '';
-    html += `<tr class="it" data-i="${r[0]}"><td><b>${esc(r[1])}</b><div style="color:#64748B;font-size:11px">${esc(r[3])}</div></td><td><span class="ty ty-${r[4]}">${TY[r[4]]}</span></td><td>${esc(r[2])}</td><td>${auto}${ev}</td><td><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span>${s.why && s.s === 'od' ? '' : ''}</td><td>${right}</td></tr>`; });
+    html += `<tr class="it r-${s.s}" data-i="${r[0]}"><td><b>${esc(r[1])}</b><div style="color:#64748B;font-size:11px">${esc(r[3])}</div></td><td><span class="ty ty-${r[4]}">${TY[r[4]]}</span></td><td>${esc(r[2])}</td><td>${auto}${ev}</td><td><span class="lt lt-${s.s}"></span><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span></td><td>${right}</td></tr>`; });
   $('rows').innerHTML = html; $('foot').textContent = `표시 ${shown}개 / 전체 ${ITEMS.length}개 · 이행 ${cnt('ok')} · 확정 대기 ${cnt('rec')} · 보완 계획 ${cnt('bad')} · 기한 경과 ${cnt('od')} · 기록 부족 ${cnt('lack')} · 검토 중 ${cnt('unk')}`;
   document.querySelectorAll('[data-i]').forEach(el => el.onclick = () => drawer(el.dataset.i));
   $('snapList').innerHTML = D.sn.length ? D.sn.map((s, i) => `<div style="padding:6px 0;border-bottom:1px solid #E2E8F0">${esc(s.time)} · ${esc(s.half)} <button class="btn" data-sn="${i}">보기·인쇄</button></div>`).join('') : '아직 저장된 확정본이 없습니다.';
