@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대표자 전용 · 안전보건 관리 현황</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;background:#F8FAFC;color:#0F172A;font-size:13px}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+.hide{display:none!important}
+#lock{max-width:360px;margin:12vh auto;background:#fff;border:1px solid #CBD5E1;padding:26px}
+#lock h1{font-size:18px;margin-bottom:6px}#lock p{color:#64748B;font-size:12px;margin-bottom:14px}
+#lock input{width:100%;padding:10px;border:1px solid #94A3B8;font-size:16px;letter-spacing:4px}
+.btn{border:1px solid #0F172A;background:#fff;padding:5px 10px;font-weight:700;font-size:12px}.btn.p{background:#0F172A;color:#fff}.btn.r{border-color:#B91C1C;color:#B91C1C}
+.big{display:block;width:100%;margin-top:10px;padding:11px;font-size:14px}
+.err{color:#B91C1C;font-size:12px;margin-top:8px;min-height:16px}
+.wrap{max-width:1500px;margin:0 auto;padding:18px}
+.hd{background:#0F172A;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.hd h1{font-size:20px}.hd small{color:#94A3B8;font-size:12px}.hd .r{font-size:12px;color:#CBD5E1;text-align:right}
+.tabs{display:flex;gap:0;border-bottom:2px solid #0F172A;margin-top:12px}.tabs button{border:0;background:none;padding:9px 16px;font-weight:700;color:#64748B}.tabs button.on{color:#0F172A;border-bottom:3px solid #EA580C;margin-bottom:-2px}
+.kp{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:14px 0}
+.k{background:#fff;border:1px solid #CBD5E1;padding:10px 12px;cursor:pointer}.k i{font-style:normal;font-size:12px;color:#64748B}.k b{display:block;font-size:26px}
+.k.ok{border-top:4px solid #1D6FD1}.k.rec{border-top:4px solid #B7791F}.k.bad{border-top:4px solid #C2410C}.k.od{border-top:4px solid #DC2626;color:#DC2626}.k.lack{border-top:4px solid #F59E0B}.k.on{outline:2px solid #0F172A}
+.row{display:grid;grid-template-columns:320px 1fr;gap:14px}
+.card{background:#fff;border:1px solid #CBD5E1}.card h2{font-size:14px;padding:9px 12px;border-bottom:2px solid #0F172A;display:flex;justify-content:space-between;align-items:center}
+.wk>div{padding:8px 12px;border-bottom:1px solid #F1F5F9;font-size:12.5px;cursor:pointer}.wk>div:hover{background:#F8FAFC}.wk b{display:block;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{background:#1E293B;color:#fff;padding:7px;text-align:left;font-weight:600}td{padding:7px;border-bottom:1px solid #E2E8F0;vertical-align:top}
+tr.cat td{background:#EEF1F5;font-weight:800;color:#1B3A6B}tbody tr.it{cursor:pointer}tbody tr.it:hover td{background:#F8FAFC}
+tfoot td{background:#E2E8F0;font-weight:700}
+.c{display:inline-block;font-size:11px;padding:1px 7px;font-weight:700;white-space:nowrap}
+.s-ok{background:#E3EEFB;color:#1D6FD1}.s-rec{background:#FDF3DC;color:#B7791F}.s-bad{background:#FDE7DC;color:#C2410C}.s-od{background:#DC2626;color:#fff}.s-unk{background:#EEF1F5;color:#64748B}.s-lack{background:#FEF3C7;color:#92400E}
+.ty{font-size:11px;font-weight:700;padding:0 5px}.ty-must{background:#0F172A;color:#fff}.ty-cond{border:1px solid #1B3A6B;color:#1B3A6B}.ty-own{border:1px dashed #64748B;color:#64748B}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#64748B;gap:10px;flex-wrap:wrap}
+#dw{position:fixed;top:0;right:0;bottom:0;width:560px;max-width:100%;background:#fff;border-left:2px solid #0F172A;box-shadow:-10px 0 30px rgba(15,23,42,.2);overflow:auto;z-index:20}
+#dw h3{background:#0F172A;color:#fff;font-size:15px;padding:12px 14px;position:sticky;top:0;display:flex;justify-content:space-between;gap:8px}
+#dw h3 button{background:none;border:1px solid #64748B;color:#fff;padding:2px 8px}
+#dw .b{padding:12px 14px}#dw .sec{margin-top:14px;border-top:1px solid #E2E8F0;padding-top:10px}#dw .sec>b{display:block;margin-bottom:6px}
+.ev{border:1px solid #CBD5E1;padding:8px;margin-bottom:8px}.ev .t{font-weight:700}.ev .m{color:#64748B;font-size:11.5px;margin:3px 0 6px}
+.pv{max-width:100%;max-height:360px;display:block;margin:6px 0;border:1px solid #E2E8F0}
+.f label{display:block;font-size:11.5px;color:#475569;margin:7px 0 3px}.f input,.f select,.f textarea{width:100%;padding:6px;border:1px solid #CBD5E1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.note{font-size:11.5px;color:#64748B;margin-top:6px;line-height:1.5}
+#sigOv{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:30;display:flex;align-items:center;justify-content:center}
+#sigOv .bx{background:#fff;padding:16px;width:520px}#sigPad{border:1px solid #94A3B8;width:488px;height:180px;touch-action:none;background:#fff}
+.edu th{text-align:right}.edu th:nth-child(-n+2){text-align:left}.edu td.n{text-align:right;font-variant-numeric:tabular-nums}.lackc{color:#B91C1C;font-weight:700}
+@media print{body{background:#fff}.wrap,#dw,#sigOv{display:none!important}}
+</style></head><body>
+<div id="lock"><h1>대표자 전용</h1><p>안전보건 관리 현황 · 대표자 PIN을 입력하세요 (5회 틀리면 10분 잠금)</p>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="btn p big" id="go">열기</button><div class="err" id="lkMsg"></div></div>
+<div class="wrap hide" id="app">
+<div class="hd"><div><small>대표자 전용 · PIN 확인 후 서버가 데이터 전송 · 감독관용 메인 화면에는 표시되지 않음</small><h1>안전보건 관리 현황 (법정의무 신호등)</h1></div>
+<div class="r" id="hdR"></div></div>
+<div class="tabs"><button class="on" data-tab="sig">신호등</button><button data-tab="edu">개인별 정기교육</button><button data-tab="snap">반기 확정본</button></div>
+<div id="tSig">
+<div class="kp" id="kp"></div>
+<div class="row"><div class="card"><h2>취약 항목 <small style="font-weight:400;color:#64748B">기한 경과 → 보완 계획 → 기록 부족</small></h2><div class="wk" id="weak"></div></div>
+<div class="card"><h2><span>항목별 현황 <small style="font-weight:400;color:#64748B">· 자동 판정은 '기록 충족/부족'까지 · '이행'은 대표 확정</small></span><span id="flt"></span></h2>
+<table><thead><tr><th style="width:24%">의무</th><th style="width:6%">구분</th><th style="width:10%">주기</th><th style="width:26%">자동 판정·증빙 (근거)</th><th style="width:12%">상태</th><th>담당·예정일 / 확정</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><td colspan="6" id="foot"></td></tr></tfoot></table></div></div>
+<div class="ft"><div>상태 변경·이행 확정은 확정자·시각·원본 확인값과 함께 이력으로 쌓임(삭제 없음) · 의무 목록 기준 법령 확인일: <b id="lawDay">원문 대조 전</b></div>
+<div><button class="btn" id="sigBtn">대표 서명 등록</button> <button class="btn p" id="snapBtn">반기 확정본 저장 (잠금)</button></div></div>
+</div>
+<div id="tEdu" class="hide"><div class="card" style="margin-top:14px"><h2><span>개인별 정기교육 누적 (월별)</span><span><select id="half"></select> <button class="btn" id="eduXls">엑셀</button></span></h2>
+<div class="b" style="padding:10px 12px"><div class="note" id="eduBasis"></div><div id="eduTbl" style="margin-top:8px"></div>
+<div class="sec f" style="margin-top:12px"><b>별도 정기교육 추가 (집합·온라인)</b><div class="g2"><div><label>담당자(배치표 이름)</label><input id="exName"></div><div><label>교육일</label><input id="exDay" type="date"></div>
+<div><label>시간(분)</label><input id="exMin" type="number" min="1" max="960"></div><div><label>교육명</label><input id="exTitle"></div></div><button class="btn p" id="exAdd" style="margin-top:8px">추가</button><span class="err" id="exMsg"></span></div></div></div></div>
+<div id="tSnap" class="hide"><div class="card" style="margin-top:14px"><h2>반기 확정본 (저장 후 수정 불가 · 정정은 새 확정본)</h2><div id="snapList" style="padding:10px 12px"></div></div></div>
+</div>
+<div id="dw" class="hide"></div>
+<div id="sigOv" class="hide"><div class="bx"><b>대표 서명 등록</b><p class="note">이 서명은 대표자 PIN으로 [이행 확정]할 때만 확인 도장에 쓰입니다.</p><canvas id="sigPad" width="976" height="360"></canvas>
+<div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end"><button class="btn" id="sigClr">지우기</button><button class="btn" id="sigNo">취소</button><button class="btn p" id="sigOk">저장</button></div><div class="err" id="sigMsg"></div></div></div>
+<script>
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyk3NwZ25Kdqh1wdc2jvldoyZyuHNU3ebPPFxOh4UYn6TvLj6Fi_ZGpWgEz3b5yf0na/exec';
+const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAeAB4AAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCAA4APADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDnfjX/AMFMf20P2cPiFP4Z8eeMPEnhbXYkExtLuwtl8yNs7ZIzsIZDggEE9K5M/wDBav8AaeP/ADVTUsev2O2/+Ir9E/8Ag5Z/ZiPjj9mXw38TtPt0OofD++FpqEiR7pDp90QnJ/upMEPt5jV+IxIJ45Hav6Z4TjlOb5bDFvC01LVSShGya7adU0/mfhvEEsfluMeHVebjo03J7P597o/Zz/gg3/wU98dftP8Axg8WeAfin4ik8QatNYJq+gXE8EcbbYm2XEQ2AbuHR+Rxg1+qE0i+X/e9q/li/Yv/AGiLj9k/9qjwJ8QYXZYfDmrRSXoBOZLST91cJ9DEz/iK/pZ+Jnx+0nwJa+B9rR3cfjzXLPR9NKuP332iN5fMX1Cxxs1fl3iPw7HB5nGrhIJQqq6SVkpR0kktlpZ/Nn3fBedPE4KUMRK8oPdu7s9tX53R+fHj39uv4saT+0l+2potv4uuI9L+F/hz7b4Yt/s0RXSpcJ86nbknk/ez1rxDVv8Agp58dra6+Aca/EK/SPxZ4Ye/1ci2hzeTAsA5+XjoOmK1PiYc/tcf8FE+3/FJf/G6+cdfGbr9mD1bwXIP1ev0jhnIsuqSh7ShB6Ut4p70Yt9Or1fmfk3Hud5hQw1d0a84tKta0mrW57bPpbQ+lv8Agmh+11+2d+1z+0hZ3Wm66+vfD7Q9cS28SXGowW8djBbbiXjXCh2lKfdCZIOCeK/Z63P7rnjvj0r84f8Ag2gj8z9k34jbvm/4r27Iz2/0a2r9IcbVr8h48qU/7XqYejShTjTfKuRWv1u7df0P2fg2E/7LpVqk5TlNJvmbdulle7/ESR9g9+w9ay9C8b6P4luLqHTtV03UJrF/LuY7W5SZrZuflcKTtPB4PPFec/t1/tCR/ss/sm+OvHW5VutD0uQ2IY433Un7uAf9/HXj2r59/wCCFPwNb4W/sJaf4k1CNpPEXxOvrjxFqN0SWkmDsUhLHryq7/q59a+Otpdn1F9bH24JAR1FG9c9a/MX4nfs9ft7fD3w74i8RXXx98Jw6Lo8N1qTrlA8dtHvk2jNpjIQAcnr3rw/9hn40ftmf8FBIfET+Cvjjp+lyeF2gF3FrEduruJg5VlEdu2QNhBzjBIquTqLm1sftJe6hDZW8k0sscUMKl5JHbaqKOSSewHrVTw74t0zxZp63mlalp+qWchKrcWdws8TEdQGUkZHpXhX7CPwj+M3gD4T+INL+PHjDS/iBrmoaizWs9qAYksWhRDCw8uMct5hPB4brXzD/wAEh9Y/4Zd/bT+O37N11Iy6XpupyeIfDaOTtWIlfMVR2zFLA3H91j60lG4OVtz9JGkCjr16e9RrKSv3W9+K8r/bd/aVtf2Q/wBmPxX8Qbi3W8k0GzzZ2rNtW7upCI4Yyf7pdlz7A1+QfgT4W/tOftofAHxt+0lH8Utehm8O3M1xZWFrezW7XiW/zXAtkjISKOMZCqQdxRs+pcY31YSlbQ/cPxD4s0vwpYNearqVjpdmpCme7nWCIE9BuYgZPpmsmX40eD4ba1mfxV4Zht74M1tI+pwBbkKdpKHdhgG4JGcHivyG+OP7emoftz/8EVde/wCEomt7jxt4P8T6XYanKgC/2jGzFoLgKOAzLkNgY3ITxmvlr4/Bf+GYf2YxtYEaTqwQ7s7M61JT9m+pPtF0P6RYpFkiVlOVYZBBzkUTTLBEzuyqqgksxwAPc1U8PHb4esf+veP/ANBFcV+098WdJ+DH7P8A408T61dRWmm6Lo9zNI8jbVZjGVSMf7TuVUDuTWaNDpvDHxL8O+Nbua30fXtF1aa3XfLHZXsdw0QzjLBCcDPHNbnWvxD/AODc34r6X4H/AGv/ABNoGpTx2V34z0EwWCyHBnuYZRK0eT/FsZiB32nrX7bxXClaqUbOxMZXVxLm6js1aSSSOONF3Eu21VHqTVMeLdNJ/wCQlp//AIEJ/jXGftW/CrTvjj+z14x8I6xrbeG9L8Q6ZJZ3WqKyq1gjdZMsQoxjqSBX5uR/8ELfgttVh+09eMMcf8TKwwf/ACJRZW1Bs/VY+LdLH/MS0/0/4+U/xq1Yalb6jDvt54bhAcbonDjPpkV+Jn7bH/BKv4Z/sw/s3+IfG/hv48XXizWNHWHyNLOoWzfavMlSM8RyF/lVieB2r7O/4N35Zp/+Ce7+fLNNIvirUhulcs2P3eOSTVOC5boUZNuzPuqWQRruPSmJfRyNtWSNm9FYGodb40W6P92GT/0E1+Mv/Bvnql1cfty/EJprq8uvL8M3jqs1zJIu77dHjAYnkj0qYxbTY3Kx+y+v+JtP8L6U99qV/ZadZREb7i6nWGJMnAyzEAZJxTPDPizTPGFi11pOoafqlqrbDNZ3CTx7u67lJGRxx71+L/8AwUC/4K5+Mv2pP2d/F3w51b4Pal4X03ULlI31aUTssIt7lXVsNGF+cxgDJHLDrX11/wAG5EYi/wCCf2oBWLD/AITDUOT/ANcrahwaV2Ckm7I9y/bI8R6L498T6R8DfESW4sPjb4d1qwtppR926t4onQD32uzj3ir+ajxt4I1H4ZeNtZ8N6vH5OqeHr6fTbyM8MksTlG4PqQa/Zf8A4OI/jDqP7PPxR/Zn8c6SzDUfCviC91GIA8yBBb70+jIWU+zV8c/8F9fgGnw9/bBsPiHptr5Hh74waRDrsBZcbLsIqzof9ogxSH3c1+5+G8lhKdGH2cTGTX+OnNp/fBr/AMBPyrjRfWJVJJe9RlFP/DOKa+6S/E+GmGV/2en+RX6N/sZft+6l+0p8df2K/hnevO9z8MtYu4NRmkYkXjCGSG0bPcrb8E+ua/OVRl6/Q/8A4Nvf2eW+J37ZGseO7y3SSw+HOkt5Lqvy/bbrMafiIxKfyr7fjCOGhllXFYiN3TjLl8pSi4f+3ffbsfLcNSrvGwoUftuN/RNS/C35nb/EzH/DXH/BRT/sUv6R1846+cXf7MH+z4LkP6vX0d8Tf+TuP+CimP8AoUv6R1846/8A8fP7MP8A2JT/APoT1hwp8VP0pf8ApiJ834if7riP8Nf/ANvP0Y/4NnP+TTPiN/2Pt3/6TW1fpAeRX5v/APBs5/yaZ8R/+x9u/wD0mtq/SA9K/BuOf+R9if8AF+iP6A4P/wCRNh/8KPzv/wCDknx/c+H/ANjPw74ftWKt4p8SRxvjqRDDJIo+m/Z+OK+vfhQ+i/s6/smeF5NTuYdL0Pwf4XtPtU7IdltHFbpvchQTxgk18Nf8HMiyRfCH4R3GM28PiS4EzemYAR+isfwr66/ax/avsP2RP2S7fx1eeGNS8Zaf5dlaNpdjtaWdJ0VckMCCoHUY5r5eS0Vj6BfE2fCH/BRr/gqrP+3DpsvwO/Z10zVvFjeKnW01bVbe2dftkJP+ogB5SInHmTNtG3IHBzXl2mfBz4vf8EHfjj4d8dyabJ4w8E6/psVp4iaxU/ZnZgGmtXYA+XJE4LRSNhWA7ZIr174cf8F0fhl8E7CaHwj+zD4m8MQy5aYadbW9orZ5+ZljHHfngVvH/g5D8J+LNOuLX/hR/jTWLORNs8K3VvdRuD/C6hSMH0PWq1+GxMmr7n2d+x3+358M/wBuHSLifwHrs19eafCk1/p9xbNDdWG/oH429cjKkg18W/tQXz/BX/g4l+FOsW/7pfG2mW1pcheN4ljntefxjjP/AAEV6B/wTm/4KX/D/wCM3x/X4e+CfgLrPwybxULjU7vUVtoYLaaWGPdmURoCWIG0E153/wAFLlXV/wDguL+zPawf66FdPeQ+v+mzlfyAY/jSjpKxUtUj6E/4Lr+BtQ8df8E3/GH9nxyTNod1Z6rcJHnc0EMw8w/QK24+ymvD/wDgmb+1X4M8C/8ABF7xNNqWq6fb3Xgu11i0vrKSRVleSfe9uoTq3m+agB7nPoa/SXXdHtfEGl3lhfW8N5ZX0L29xBMgeOeNwVZGB6qQSCPQ1+Wv7Sn/AARV/Zz+F/xRhutc+Nlx8L9F1x2uYPD97dWy+ZGrfOsMspDbFzhSQxXPepi1sxyTvdH58+BP2YbzXv2GvGHxeuL+8t7Dw7rmn6BaQYxBqjygtM5PrFujA4PLnpWz+0Bz+zF+zF7aVqn/AKepK/S79rHw/wDs7/E79gi1+B/w1+M3wm8H6dpt5a3NvLe6vHMp8p2d3cq25pXJyXOec8V8u/EX9hjwP45+E3wl8OQftPfA2G6+Hlrd2d1I+olo7159Qa5XYAcgBWC4Petue+/cy9m0tD9efjF4u8WeBPgNqGr+CfDkHi7xJpunpPaaPLcG3+37VBaNXwfnIztHQnA71+XHxj+C/wC2N/wVT1VF8feHV+E/w601jdyafeRm3htwoyXMJYy3MwAON4CA45FfeX7f37Pvxa/aE+EHhfS/hD8QW8A6zp94s97eR3Utv9rgEO3YDHkkbiGweK/OPWPCnxb0+8vNPvf29PB8E1rJJa3EFx4quS0bglXRgV7cgisqemxpLU5XwF+yd4H/AG3pLP8A4Zam8WeHfiB8L9Jt7vUF8SMtmdfZZGCXUM8bsYbgyZJBAQrtGRjJ+6v2Af2jP2uNV+JNh4B+MHwnUabp8TPe+Mrk/ZlEaDAUbMxzyk8ZTAOST3r4C+Ff7J+p/AvUby88F/tjfCTwrdX8QhuptJ12e3kuUB3BXIXkAkn617r+zz+zl+0R8dPFscnhL9sjSfGlvoNzbXOqWlh4hup2SEyjIYbcYdVYc9TkVUtiY6PY/Qn/AIKN2/8Aav7B3xeiWPzS3hW93Jt3ZUREnPtjJ+lfiJ+wF+zv+zn8XvDXiO6+NnjybwLfWdzBHpMdsyqt3C0ZLt/q26MMdutfsb+3b/wUu+E/7Fmv6f4T+I9j4ivv+Ey0yWdLew01byCa33eTIkm51A3ZIx0INfnPd/F//gnDfXUkn/CvPiZCJpCwjht51jTPOFH2jge3YUU7hU3L8P7D37BNq2+P4+aojE9VmXd9P9TX6E/8EqvDfwj+HP7Peo+G/g34yuPGvhvTdZmmurudi0kFxKqMYydq5+UKenevzkPxS/4JxD/mQPikvp+7nGP/ACYr6m/4Jh/tv/st+HvHsHwo+COheOdHu/G17JemPUrVjA80UBLFpHlYr8kfQDqaqpe3X5hCWvQ+uv23P2iNN/Zh/Zc8ZeMtSmWMabpsqWiE/Nc3cimOCNfUs7DgdgfSvxL/AOCMP7QNl+zt+3f4bvdan+yab4ttrjQpbiRysUck+GiZieNvnoqZ7Fz6V9x/t4f8E6v2iv2+P2qYdG13xbo+mfBjS50udOuLbCG2jb7wNtkma7HK73OzBBGORXX/ALcX/BEjwn8av2evCeg/Ddbbwv4o+Htj9h0me6B8vVoQS7w3LgZDtIWcS87WduMHiYyUVbuVLmbPln/gor+3t+0T8Zf2bfGHhHx38Dm8HeD7i8iju9dS1ulFuI7lWi+Z/ly7Ki/8C4r6u/4NzRj9gHUP+xw1D/0VbV5H+054O+Onw7/4Im/ELSfjpqun6hqlhe6dbaQsLCe9jtEvogDczqdsrHjaQAQqjcSTx65/wblnP/BP/UP+xw1H/wBF29Jv3PmKK94+f/8Ag6mlA8PfBc5/5eNV6f7lvXsP/BZ/9mL/AIX1/wAEsNC8QWcDTa58MrCx16AKMsbf7NHFdJ9PLYP/ANsq+Lv+DiX9sPw3+0f+0B4X8G+E9UtdZsfh7a3CX99bSCS2N9Myb0Rhw/lpGAxHG5sckGv03/4J/ftgfD39v79krTdJtdQsJ9WXQE0XxL4fmlH2u0/ciCU7OrRtyQ65GGHOeK/UcZHG5ZkuVY9Qf7qU5S0eilK6T7cyuj4Ci8Nj8yx+F5l+8jFLzcVbT0Z/N4rgIDnHbd6D/P8ASv6Av+DfH9nRfgp+wBp+vXUPl6t8Rr6TXZmYYb7OP3VsPpsQsP8ArpX4s+PP2Pde8JfttX3wNjjaTWF8VL4dtmC/62KSYCOUe3lMr+uMmv6X9IXw3+zl8K9K0+61DS/D/hvwxp8GnR3F5OltbwxRRqi5diFHC/rXveKmdReBoYTDu6qvn06xSVvk27/I8vgPLeXFVcRV09n7vo27P7rW+Z+RnxLOf2uf+Cin/Ypf0jr5x1//AI+f2Yf+xKf/ANCevc7n4i6J8WP2hf8AgoR4i8Oahb6vomoeEna1vLdt0NwqsqFkYfeXKnB74rwzxAf9I/ZhHQnwW/8A6E9fZcLJxnCMt0qX/piJ+Z+IUk8JiJR2ca//ALefox/wbOcfsmfEf/sfbv8A9Jrav0gzX5d/8G2Hxe8M6d8FfiJ4Pm1zTbfxRJ4xuNQi0yW4WO5uIGghQSRoSC43RuDtzjHPUV+oMT+bFu/vV+D8dxlHPsTzK15foj9/4Pknk2Ht/KfDX/Bwl8IpviN/wT9vNYtYfMuvBerW2qMdudkDboJT+AlBz7V9F/sPfESH40fsefDPxEPJmXU/DlmZVA3L5qRKjj8HRhXbfGX4Zab8Zvhb4h8KaxGJNL8R6dPptyCM7UlQruHuuQQfUCvm7/gjz8DPiT+y3+zzq3w5+ImlxW8PhnWrg6BqEd0sy6lZStv3bQcph8nB/v8AtXyf2T6P7Vz6A+PumwL8B/HBEFvuGgX2Mxgf8u8lfm3/AMGwtpFdeC/i8ZIo5P8ASdI2lkB/5ZXPTPNfqJ4+8Kr468Da1okkjQx6xYT2LSAZMYljZC2PbdmvnL/gmv8A8EzNP/4Jy6X4uttP8W33ihfFslpJK1zZpb+QbdZFGNpOdwk5z6UKS5WgcdUz6ZNhDarujt4VkzgFUCnFfmS1ov7Sn/BxxvtybvTPhPogafusMsVvgf8Aka5x9VNfprrVzLYaPNPb20l5NbxtJHbowVp2AJCAngEnAyeOa+NP+CSv7G3jb4H618T/AIj/ABS0+HT/AIhfErWnna2W4W4a0tN7SAGReDukcnHYItEXa7CSuz7WVNgAr8eP+DmwqnxX+F7GOOQx6HfHDAf89kr9icV+fP8AwXB/4J0eO/20ofA+v/D+2s9T1TwytzZXtjPcLC8kExRleNm4JVlII64binTdpXYT2KPw5/4N8fgH4u+HXh/VrhvGkdxqmm295KItURVV5Ildsfu+mSeM18H/APBWX9h7wT+w3+0t4N8M+CW1WTTdW0qLUZv7QnFw4l+1FPlIUcbVHFfWHh+b/gpR4X0Kz0y0s/C6WmnQJawL9n09tsaKFUEnk8Ac141+0b+wF+2l+2B8RNF8S/Ejw3pOraposCWcMlrc2loqQCbzCoCHBOSxyea1i2neTIklbQ/ajRBnQ9P2/wDPCPt/sivw2+OPxK/ZA8P/ABx8YaZqPwH+J2q6vZ6zexXs9r4hGJ5lnYSSKm/IVmyQMcCv3M0uJrXRrSNwA0MKBsdMgDNfkH8R/wDgmb+05+zv+3j4u+JXwd0/RdWj1TUL290zUbmW2lHlXbb3jkhlGAy7io4xxkdazpWTdx1Lnz/4h+I/7JM3h6+i0v8AZ6+LdnqUlvJHaTzay7xwzMpCOy5O4K2CR7V9Hf8ABsxp1xY/Ef4tfaLW4g3aXpwBkt2i3ESz56gZ/wDr10/m/wDBSbP/ACCfA57/APIN0z/Cvof/AIJuP+1cfit4g/4X9Y+HbPwy2lL/AGadPtLOGR7zzl+8YfmI8vdw3Ga0m/dt+pMN/wDgH0d8Vf2Yfh/8dNVtL7xl4L8PeJrzT4jBbTalZJO8EZO4qpboCecetfLf/BU79i74T/DT/gn18VNe8P8Aw68I6RrWm6R5treWunRxzQP50YyrAZBwSPxr7krw/wD4KS/CHxB8e/2G/iP4O8LWa6h4g8QaYLaxtmkEYlfzY2wWbgcA9axi9TSSTR8I/wDBv5+zN8Pfjp+zn421Dxh4L8O+Jr6x8TC1guNRsknkhi+ywtsBYfd3En8a/QzwR+xd8Kfhh4us9f8ADnw78J6LrWn7vs17aaekU8O4FW2sBkZBI/Gvnf8A4Ih/skePP2PfgP4w0P4gaPHo2par4i/tC2jiuUuA8H2aFA2V4HzIwx1r7aqqkrydgh8Kucj8cbubSvgj4wureSSC4t9EvZopFOGidbdyrA+oIzX5n/8ABud8bvGnxb+IPxNg8VeL/EfieKx0rT3t01S9acQM0s24rnoTgD3xX6j+PvDMfjXwVq2jTO0cOr2U1i7r1RZY2Qn8N1fjj+zx/wAE/wD9tL9gjxl4kHwt03w+Bqmyzlv3ltbqG9gidmidVl+ZMhicdeeaItcrQS3P1C/br/ZZ/wCGz/2Zte+HP9uSeHxrjW7G+S3FwYRFOkuNmRnOzHXvWJ/wTh/YmX9gX4AXHgVPEUnihZtXuNV+2tai2wZVjXy9oY9PL65718ZN4g/4KZgcW/hU/wDbrp1fWX/BNm//AGjL/wAOeLD+0PHp0epLdwf2L9jit418nY/m58ngndt6/wCNEotLcfmfJEn/AAa0eCCzLH8V/FUcefkX+y4MqMkgE7uevXAr1b9in/ggP4M/Y0/aG0f4jWvj/wAWa5qWgpILa1aGO1hkLoyN5u0kuuGztyBkDOelFFfS4rjXO8RSlRrV24yTTVo6p7rRHhUeF8rpVFVp0UpRd07vR/eexeKf+CYHgzxX/wAFDNF/aInvrpde0ixEB0zyENrcXKxPDHdFs7g6xtjA6lVOeK3f+CgP/BP7w3/wUL+DFr4N8SavrGiw6fqCanaXWnMu5JlVlw6NlXQhjkHBzggiiivIWcYxVaVdVHzUklB/ypbJel+p6H9m4b2dSlyLlqNuS7t7s+e/2eP+CBPhf9nvwP8AEzQ7T4ha/qEXxL8OHw7cSS6fFGbJC+/zEAY7m7YNLff8EDPC99N8OXPxE8QL/wAK70ltJh/4l8X+nKSTvf5vlPPQUUV7EON87jUdaOIfM3du0d0rdu2h4uK4MyXE0vYV6CcbNWvLZ3TWj63Zh/Af/g3H8B/Bf4+eH/HU3xC8VavN4d1RNWt7MWsVsJJkfeoaQEtsz1AxuHGa/RhF2LRRXk5rnWNzKoquOqObirK9lZb9Ekexl+V4XAwdPCQUU/X9bisu4U0Q4HWiivLPQH0UUUANdN4pqwKmMfwjFFFAElRtDu9OuelFFADlj2rj0pGi3d+fpRRQAvl/Jt6+5oEQBJ/yKKKAArmgR4bNFFADqbJH5i46UUUAMW1VH3L8uevHWpaKKAEZd4pkcPl0UUAO2UImwUUUAf/Z';
+/* 의무 목록 (2026-10-07 로드맵 기준 · 원문 대조 전) — [id, 이름, 주기, 근거, 구분, 자동, 갱신주기(개월)] */
+const R = [
+ ['중대재해처벌법 · 경영책임자'],
+ ['D01','안전보건 목표·경영방침 수립·게시','연 1회 갱신','중대재해처벌법 시행령 제4조','must','',12],
+ ['D02','유해·위험요인 확인·개선 절차 + 점검','반기 1회','시행령 제4조','must','',6],
+ ['D03','안전보건 예산 편성·집행','연간','시행령 제4조','must','',12],
+ ['D04','안전보건관리책임자 등 권한 부여·평가','반기 1회','시행령 제4조','must','',6],
+ ['D05','종사자 의견 청취 절차 + 점검','반기 1회','시행령 제4조','must','',6],
+ ['D06','중대재해 대비 매뉴얼·훈련 + 점검','반기 1회','시행령 제4조','must','',6],
+ ['D07','도급·용역 시 평가 기준','계약 시','시행령 제4조','cond','',0],
+ ['D08','안전보건 관계법령 의무이행 점검·보고','반기 1회','시행령 제5조','must','',6],
+ ['조직·인력'],
+ ['O01','관리감독자 지정·업무 수행','상시','산업안전보건법 제16조','must','',0],
+ ['O02','안전보건관리담당자 선임','상시','시행령 제24조','cond','',0],
+ ['위험성평가'],
+ ['R01','정기 위험성평가','매년','위험성평가 지침(고시)','must','',12],
+ ['R02','수시 위험성평가 (설비 신규·변경)','발생 시','위험성평가 지침','cond','',0],
+ ['R03','위험성평가 결과 근로자 공유','상시','위험성평가 지침','must','tbm',0],
+ ['R04','근골격계 유해요인조사','3년마다','안전보건규칙 제657조','cond','',36],
+ ['안전보건교육'],
+ ['E01','근로자 정기교육','반기 12시간(사무직 6)','시행규칙 별표4','must','',6],
+ ['E02','관리감독자 정기교육','연 16시간','시행규칙 별표4','must','',12],
+ ['E03','채용 시 교육','입사 시','시행규칙 별표4','must','',0],
+ ['E04','작업내용 변경 시 교육','변경 시','시행규칙 별표4','cond','',0],
+ ['E05','특별교육 (산업용 로봇 등)','해당 시','시행규칙 별표4·5','cond','',0],
+ ['E06','MSDS 경고표지·취급 교육','취급 시','산업안전보건법 (MSDS)','must','',0],
+ ['건강·작업환경'],
+ ['H01','일반건강진단','생산직 1년 · 사무직 2년','산업안전보건법 제129조','must','',12],
+ ['H02','특수·배치전 건강진단','유해인자별','산업안전보건법 제130조','cond','',12],
+ ['H03','작업환경측정','6개월','산업안전보건법 제125조','cond','',6],
+ ['H04','온열질환 예방','하절기','안전보건규칙','must','',12],
+ ['설비·현장 점검'],
+ ['F01','관리감독자 일상 순회점검','매일','산업안전보건법 제16조','must','patrol',0],
+ ['F02','TBM (작업 전 안전점검회의)','매일 · 실제 위험 인지','TBM 정기교육 인정 지침','own','tbm',0],
+ ['F03','지게차 작업 시작 전 점검','매일','안전보건규칙 제35조','cond','',0],
+ ['F04','산업용 로봇 작업 시작 전 점검','매일','안전보건규칙','cond','robot',0],
+ ['F05','산업용 로봇 안전검사','정기','산업안전보건법 제93조','cond','',24],
+ ['F06','집진기 청소 (분진 화재 예방)','사내 주기','사내 기준 (MS-SF-04)','own','',0],
+ ['F07','3정5행 점검','매일','사내 기준 (MS-SF-06)','own','fives',0],
+ ['F08','보호구 지급·착용 관리','지급 시','안전보건규칙 제32조','must','',0],
+ ['소방·비상'],
+ ['S01','소화기·소방시설 점검','매월 (순회점검 항목)','소방 관계 법령','own','fire',0],
+ ['S02','비상대피·소방 훈련','연 1회 이상','소방 관계 법령 · 비상 매뉴얼','must','',12],
+ ['사고·기록'],
+ ['A01','산업재해 발생 보고','발생 시','산업안전보건법 제57조','cond','',0],
+ ['A02','아차사고·위험요인 제보','상시','위험성평가 지침 (근로자 참여)','own','',0],
+ ['A03','기록 보존','3년 (일부 5년)','산업안전보건법','must','',0]
+];
+const ITEMS = R.filter(r => r.length > 1), BY = Object.fromEntries(ITEMS.map(r => [r[0], r]));
+const TY = { must: '필', cond: '해당 시', own: '사내' };
+const SYS = ['TBM 월간 일지', '순회점검 월간 체크시트', '3정5행 월간 체크시트', '안전보건 예산', '보호구 지급대장', '위험 제보·수시평가', '안전보건 활동 기록', '집진기 점검'];
+const ST = { ok: ['이행', 's-ok'], rec: ['기록 충족 · 확정 대기', 's-rec'], bad: ['보완 계획', 's-bad'], od: ['기한 경과', 's-od'], lack: ['기록 부족', 's-lack'], unk: ['검토 중', 's-unk'] };
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const addM = (d, m) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + m); return x.toISOString().slice(0, 10); };
+let PIN = '', D = null, FLT = 'all', SIG = '';
+try { PIN = sessionStorage.getItem('ms_ceo_pin') || ''; } catch (e) {}
+async function api(op, body) {
+  const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'ceo', op, pin: PIN }, body || {})) });
+  const o = await r.json(); if (!o.ok) { if (o.auth === false) { try { sessionStorage.removeItem('ms_ceo_pin'); } catch (e) {} } throw new Error(o.error || '오류'); } return o;
+}
+async function open_() {
+  $('lkMsg').textContent = '확인 중…';
+  try { D = await api('load'); try { sessionStorage.setItem('ms_ceo_pin', PIN); } catch (e) {}
+    $('lock').classList.add('hide'); $('app').classList.remove('hide'); draw(); $('lkMsg').textContent = '';
+    if (D.sig) api('sigget').then(o => SIG = o.data).catch(() => {});
+  } catch (e) { $('lkMsg').textContent = e.message; $('lock').classList.remove('hide'); $('app').classList.add('hide'); }
+}
+$('go').onclick = () => { PIN = $('pin').value.trim(); open_(); };
+$('pin').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+if (PIN) open_();
+setInterval(() => { if (D && $('dw').classList.contains('hide')) api('load').then(o => { D = o; draw(); }).catch(() => {}); }, 300000);
+
+/* ----- 상태 판정 ----- */
+function stateOf(id) {
+  const it = BY[id], now = today(), evs = D.ev.filter(e => e.item === id), cf = D.cf.filter(c => c.item === id), last = cf[cf.length - 1];
+  const pl = D.pl.filter(p => p.item === id).slice(-1)[0], au = it[5] ? D.auto[it[5]] : null, std = D.std.rate;
+  const o = { evs, plan: pl, auto: au, conf: null };
+  if (last && last.act === '이행 확정') {
+    const ev = evs.find(e => e.id === last.ev); o.conf = last; o.confEv = ev;
+    if (it[6] && ev && ev.day && addM(ev.day, it[6]) < now) { o.s = 'od'; o.why = `갱신 주기(${it[6]}개월) 경과 · 실시 ${ev.day}`; return o; }
+    o.s = 'ok'; return o;
+  }
+  if (pl && !evs.length) { o.s = pl.due < now ? 'od' : 'bad'; return o; }
+  if (evs.length || (au && au.d && au.pct >= std)) { o.s = 'rec'; return o; }
+  if (pl) { o.s = pl.due < now ? 'od' : 'bad'; return o; }
+  if (au && au.d) { o.s = 'lack'; return o; }
+  o.s = 'unk'; return o;
+}
+function draw() {
+  const S = {}; ITEMS.forEach(r => S[r[0]] = stateOf(r[0])); window._S = S;
+  const cnt = k => ITEMS.filter(r => S[r[0]].s === k).length;
+  $('hdR').innerHTML = `자동 갱신 5분 · 마지막 ${esc(D.now)}<br>기록 충족 기준 ${D.std.rate}% · 최근 30일 가동 ${D.auto.workDays}일`;
+  const K = [['all', '관리 항목', ITEMS.length, ''], ['ok', '이행 (대표 확정)', cnt('ok'), 'ok'], ['rec', '기록 충족 · 확정 대기', cnt('rec'), 'rec'], ['bad', '보완 계획', cnt('bad'), 'bad'], ['od', '기한 경과', cnt('od'), 'od'], ['lack', '기록 부족', cnt('lack'), 'lack'], ['unk', '검토 중', cnt('unk'), '']];
+  $('kp').innerHTML = K.map(([k, l, n, c]) => `<div class="k ${c} ${FLT === k ? 'on' : ''}" data-f="${k}"><i>${l}</i><b>${n}</b></div>`).join('');
+  $('kp').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FLT = b.dataset.f; draw(); });
+  const weak = ITEMS.filter(r => ['od', 'bad', 'lack'].includes(S[r[0]].s)).sort((a, b) => ['od', 'bad', 'lack'].indexOf(S[a[0]].s) - ['od', 'bad', 'lack'].indexOf(S[b[0]].s));
+  $('weak').innerHTML = weak.length ? weak.map(r => { const s = S[r[0]]; return `<div data-i="${r[0]}"><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span><b>${esc(r[1])}</b>${s.plan ? `담당 ${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}` : s.why ? esc(s.why) : s.auto ? esc(s.auto.text) : ''}</div>`; }).join('') : '<div>취약 항목이 없습니다</div>';
+  let html = '', pend = null, shown = 0;
+  R.forEach(r => { if (r.length === 1) { pend = r[0]; return; } const s = S[r[0]]; if (FLT !== 'all' && s.s !== FLT) return;
+    if (pend) { html += `<tr class="cat"><td colspan="6">${esc(pend)}</td></tr>`; pend = null; } shown++;
+    const auto = s.auto ? `<span class="c ${s.auto.pct >= D.std.rate ? 's-rec' : 's-lack'}">${s.auto.pct >= D.std.rate ? '기록 충족' : '기록 부족'}</span><br>${esc(s.auto.text)} (${s.auto.pct}%)` : '';
+    const ev = s.evs.length ? `<div>증빙 ${s.evs.length}건 · 최근 ${esc(s.evs[s.evs.length - 1].day)}</div>` : (s.auto ? '' : '<span style="color:#94A3B8">증빙 없음</span>');
+    const right = s.s === 'ok' ? `대표 확정 ${esc(s.conf.time)}` : s.plan ? `${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}${s.plan.memo ? ' · ' + esc(s.plan.memo) : ''}` : s.why ? esc(s.why) : '';
+    html += `<tr class="it" data-i="${r[0]}"><td><b>${esc(r[1])}</b><div style="color:#64748B;font-size:11px">${esc(r[3])}</div></td><td><span class="ty ty-${r[4]}">${TY[r[4]]}</span></td><td>${esc(r[2])}</td><td>${auto}${ev}</td><td><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span>${s.why && s.s === 'od' ? '' : ''}</td><td>${right}</td></tr>`; });
+  $('rows').innerHTML = html; $('foot').textContent = `표시 ${shown}개 / 전체 ${ITEMS.length}개 · 이행 ${cnt('ok')} · 확정 대기 ${cnt('rec')} · 보완 계획 ${cnt('bad')} · 기한 경과 ${cnt('od')} · 기록 부족 ${cnt('lack')} · 검토 중 ${cnt('unk')}`;
+  document.querySelectorAll('[data-i]').forEach(el => el.onclick = () => drawer(el.dataset.i));
+  $('snapList').innerHTML = D.sn.length ? D.sn.map((s, i) => `<div style="padding:6px 0;border-bottom:1px solid #E2E8F0">${esc(s.time)} · ${esc(s.half)} <button class="btn" data-sn="${i}">보기·인쇄</button></div>`).join('') : '아직 저장된 확정본이 없습니다.';
+  document.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => snapView(+b.dataset.sn));
+}
+/* ----- 항목 증빙 창 ----- */
+function drawer(id) {
+  const r = BY[id], s = window._S[id], dw = $('dw');
+  dw.classList.remove('hide');
+  dw.innerHTML = `<h3><span>${esc(r[1])}<br><small style="font-weight:400;font-size:11px">${TY[r[4]]} · ${esc(r[2])} · ${esc(r[3])}</small></span><button id="dwX">닫기</button></h3><div class="b">
+   <div><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span> ${s.conf ? `대표 확정 ${esc(s.conf.time)} · 증빙 ${esc(s.conf.ev)}` : ''} ${s.why ? esc(s.why) : ''}</div>
+   ${s.auto ? `<div class="note">자동 판정 근거: ${esc(s.auto.text)} (${s.auto.pct}%, 기준 ${D.std.rate}%) · 시스템 기록 화면: 대표 PC 메인(m.html)의 해당 메뉴</div>` : ''}
+   <div class="sec"><b>증빙 (${s.evs.length}건)</b>${s.evs.length ? s.evs.slice().reverse().map(e => `<div class="ev"><div class="t">${esc(e.title)}</div>
+     <div class="m">${esc(e.kind)} · 실시 ${esc(e.day)} · 등록 ${esc(e.time)} · ${esc(e.id)}${e.hash ? ' · 확인값 ' + esc(e.hash.slice(0, 8)) : ''}${e.sys ? ' · 시스템 화면: ' + esc(e.sys) : ''}</div>
+     <div class="pvb" id="pv_${esc(e.id)}"></div>
+     ${e.hasFile ? `<button class="btn" data-view="${esc(e.id)}">원본 보기</button>` : ''}
+     <button class="btn p" data-cf="${esc(e.id)}">이 증빙으로 이행 확정</button> <button class="btn" data-pr="${esc(e.id)}">증빙 확인서 출력</button></div>`).join('') : '<div class="note">아직 증빙이 없습니다. 아래에서 사진·문서를 올리거나 시스템 화면을 연결하세요.</div>'}
+   ${s.s === 'ok' ? '<button class="btn r" id="cfX">확정 취소(사유)</button>' : ''}</div>
+   <div class="sec f"><b>증빙 추가</b><div class="g2"><div><label>제목 (예: 2026 비상대피 훈련 사진)</label><input id="eT"></div><div><label>실시일</label><input id="eD" type="date"></div>
+   <div><label>대상</label><input id="eTg" placeholder="예: 전 직원 34명"></div><div><label>보관 위치</label><input id="ePl" placeholder="예: 시스템 첨부 · 원본 종이(사무실)"></div></div>
+   <label>실시 내용</label><input id="eC"><div class="g2"><div><label>파일 (사진·PDF, 8MB 이하)</label><input id="eF" type="file" accept="image/jpeg,image/png,application/pdf"></div>
+   <div><label>또는 시스템 화면 연결</label><select id="eS"><option value="">선택 안 함</option>${SYS.map(x => `<option>${x}</option>`).join('')}</select></div></div>
+   <button class="btn p" id="eAdd" style="margin-top:8px">증빙 저장</button> <span class="err" id="eMsg"></span>
+   <div class="note">원본은 그대로 보관하고 원본 확인값(SHA-256)을 같이 저장합니다. 확인 도장은 출력 사본에만 찍힙니다.</div></div>
+   <div class="sec f"><b>보완 계획 (담당·완료 예정일 필수)</b><div class="g2"><div><label>담당</label><input id="pW"></div><div><label>완료 예정일</label><input id="pD" type="date"></div></div><label>메모</label><input id="pM">
+   <button class="btn" id="pAdd" style="margin-top:8px">계획 저장</button> <span class="err" id="pMsg"></span></div></div>`;
+  $('dwX').onclick = () => dw.classList.add('hide');
+  dw.querySelectorAll('[data-view]').forEach(b => b.onclick = async () => { const box = $('pv_' + b.dataset.view); box.textContent = '불러오는 중…';
+    try { const o = await api('file', { id: b.dataset.view }); box.innerHTML = (o.data.startsWith('data:image') ? `<img class="pv" src="${o.data}">` : `<a href="${o.data}" download="증빙.pdf">PDF 원본 내려받기</a>`) + (o.same ? '<div class="note">원본 확인값 일치</div>' : '<div class="err">원본 확인값 불일치 — 변경 의심</div>'); } catch (e) { box.textContent = e.message; } });
+  dw.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!SIG) return alertBox(b, '먼저 [대표 서명 등록]을 해 주세요');
+    b.disabled = true; b.textContent = '확정 중…'; try { await api('confirm', { item: id, ev: b.dataset.cf }); D = await api('load'); draw(); drawer(id); } catch (e) { b.disabled = false; b.textContent = e.message; } });
+  dw.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => printCert(id, b.dataset.pr, b));
+  if ($('cfX')) $('cfX').onclick = async () => { const why = prompt('확정 취소 사유'); if (!why) return; try { await api('cancel', { item: id, why }); D = await api('load'); draw(); drawer(id); } catch (e) { $('cfX').textContent = e.message; } };
+  $('eAdd').onclick = async () => { const m = $('eMsg'); m.textContent = '저장 중…';
+    try { const f = $('eF').files[0]; let file = '';
+      if (f) { if (f.size > 8 * 1024 * 1024) throw new Error('8MB 이하 파일만'); file = await new Promise((ok, no) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = no; rd.readAsDataURL(f); }); }
+      await api('addev', { item: id, title: $('eT').value, day: $('eD').value, target: $('eTg').value, place: $('ePl').value, content: $('eC').value, file, fname: f ? f.name : '', sys: $('eS').value });
+      D = await api('load'); draw(); drawer(id); } catch (e) { m.textContent = e.message; } };
+  $('pAdd').onclick = async () => { const m = $('pMsg'); m.textContent = '저장 중…';
+    try { await api('plan', { item: id, who: $('pW').value, due: $('pD').value, memo: $('pM').value }); D = await api('load'); draw(); drawer(id); } catch (e) { m.textContent = e.message; } };
+}
+function alertBox(b, t) { b.textContent = t; }
+/* ----- 증빙 확인서 출력 (A4) ----- */
+async function printCert(id, evId, btn) {
+  const r = BY[id], e = window._S[id].evs.find(x => x.id === evId), cf = D.cf.filter(c => c.item === id && c.ev === evId && c.act === '이행 확정').slice(-1)[0];
+  let img = '';
+  if (e.hasFile) { btn.textContent = '불러오는 중…'; try { const o = await api('file', { id: evId }); img = o.data; } catch (er) { btn.textContent = er.message; return; } btn.textContent = '증빙 확인서 출력'; }
+  const photo = img.startsWith('data:image') ? `<img src="${img}">` : img ? '<div class="pdf">PDF 원본 증빙 — 원본은 시스템에서 [원본 보기]로 확인</div>' : `<div class="pdf">시스템 화면 증빙: ${esc(e.sys)}<br>(대표 PC 메인 화면의 해당 메뉴에서 열람)</div>`;
+  const stamp = cf ? `<div class="st"><b>증빙 확인 완료</b>${SIG ? `<img class="sg" src="${SIG}">` : ''}<br>확인일시 ${esc(cf.time)}<br>증빙 ${esc(e.id)} · 확인값 ${esc((e.hash || '').slice(0, 8) || '-')}</div>` : '<div class="st no"><b>대표 확정 전</b><br>이행 확정 후 다시 출력</div>';
+  const no = 'MS-SF-증빙-' + e.id.replace(/^E-/, '20');
+  const w = window.open('', '_blank'); w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(no)}</title><style>
+@page{size:A4;margin:0}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Malgun Gothic','Noto Sans KR',serif;background:#fff}
+.pg{width:210mm;height:297mm;padding:9mm;position:relative}.fr{border:3px double #1B3A6B;height:100%;padding:7mm 9mm;position:relative}
+.fr:before{content:"";position:absolute;inset:6px;border:1px solid #94A3B8;pointer-events:none}.no{font-size:9.5pt;color:#334155}
+h1{text-align:center;font-size:24pt;letter-spacing:10px;margin:6mm 0 2mm}.sub{text-align:center;font-size:10pt;color:#475569;margin-bottom:5mm}
+table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid #64748B;padding:2mm}th{background:#F1F5F9;width:16%}
+.phw{position:relative}.ph{margin:4mm 0 1mm;border:1px solid #64748B;height:118mm;display:flex;align-items:center;justify-content:center;background:#F8FAFC;overflow:hidden}
+.ph img{max-height:115mm;max-width:100%}.pdf{color:#475569;text-align:center;line-height:1.8}
+.st{position:absolute;right:7mm;bottom:-12mm;transform:rotate(-15deg);border:3px double #B91C1C;color:#B91C1C;background:rgba(255,255,255,.9);padding:2mm 4mm;font-size:8.5pt;width:80mm}
+.st b{font-size:11.5pt;letter-spacing:2px}.st .sg{height:12mm;float:right;margin-top:-2mm}.st.no{border-color:#94A3B8;color:#64748B}
+.cap{font-size:8.5pt;color:#475569;margin-right:80mm;text-align:right}.txt{font-size:10.5pt;margin:4mm 1mm}
+.ft{position:absolute;left:0;right:0;bottom:9mm;text-align:center}.ft img{height:12mm}
+</style></head><body><div class="pg"><div class="fr"><div class="no">문서번호 ${esc(no)} · 원본 확인값 ${esc((e.hash || '').slice(0, 8) || '-')}</div>
+<h1>안전보건 증빙 확인서</h1><div class="sub">[ ${r[4] === 'own' ? '&nbsp;' : 'V'} ] 법정 의무 &nbsp; [ ${r[4] === 'own' ? 'V' : '&nbsp;'} ] 사내 기준</div>
+<table><tr><th>의무 항목</th><td colspan="3">${esc(r[1])}</td></tr><tr><th>근거</th><td colspan="3">${esc(r[3])} (적용 시 원문 확인)</td></tr>
+<tr><th>실시 내용</th><td>${esc(e.content || e.title)}</td><th>대상</th><td>${esc(e.target || '-')}</td></tr>
+<tr><th>실시일</th><td>${esc(e.day)}</td><th>등록일</th><td>${esc(e.time.slice(0, 10))}</td></tr>
+<tr><th>증빙 종류</th><td>${esc(e.kind)} · ${esc(e.title)}</td><th>보관 위치</th><td>${esc(e.place || '시스템 첨부')}</td></tr></table>
+<div class="phw"><div class="ph">${photo}</div>${stamp}</div><div class="cap">증빙 ${esc(e.id)} · 원본 그대로 (확인 도장은 사본에만)</div>
+<div class="txt">위 증빙자료가 해당 안전보건 의무의 이행 근거임을 확인합니다.</div>
+<div class="ft"><img src="${LOGO}" alt="(주)엠솔루션"></div></div></div><script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close();
+}
+/* ----- 서명 ----- */
+$('sigBtn').onclick = () => { $('sigOv').classList.remove('hide'); const c = $('sigPad'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.lineWidth = 6; x.lineCap = 'round'; x.strokeStyle = '#1E3A8A';
+  let on = false; const pt = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * c.width / b.width, (e.clientY - b.top) * c.height / b.height]; };
+  c.onpointerdown = e => { on = true; x.beginPath(); x.moveTo(...pt(e)); }; c.onpointermove = e => { if (on) { x.lineTo(...pt(e)); x.stroke(); } }; c.onpointerup = () => on = false; };
+$('sigClr').onclick = () => $('sigPad').getContext('2d').clearRect(0, 0, 976, 360);
+$('sigNo').onclick = () => $('sigOv').classList.add('hide');
+$('sigOk').onclick = async () => { $('sigMsg').textContent = '저장 중…'; try { const s = $('sigPad').toDataURL('image/png'); await api('sig', { sign: s }); SIG = s; D.sig = true; $('sigOv').classList.add('hide'); $('sigMsg').textContent = ''; } catch (e) { $('sigMsg').textContent = e.message; } };
+/* ----- 반기 확정본 ----- */
+const halfNow = () => { const t = today(); return t.slice(0, 4) + 'H' + (+t.slice(5, 7) <= 6 ? 1 : 2); };
+$('snapBtn').onclick = async () => { if (!confirm(halfNow() + ' 확정본을 저장합니다. 저장 후 수정할 수 없습니다.')) return;
+  const body = JSON.stringify({ at: D.now, std: D.std, auto: D.auto, items: ITEMS.map(r => { const s = window._S[r[0]]; return [r[0], r[1], s.s, s.conf ? s.conf.time : '', s.evs.length, s.plan ? s.plan.who + ' ' + s.plan.due : '', s.auto ? s.auto.pct : '']; }) });
+  try { await api('snap', { half: halfNow(), body }); D = await api('load'); draw(); $('snapBtn').textContent = '저장됨'; } catch (e) { $('snapBtn').textContent = e.message; } };
+async function snapView(i) { const o = await api('snapget', { i }); const b = JSON.parse(o.body); const w = window.open('', '_blank');
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>반기 확정본 ${esc(o.half)}</title><style>body{font-family:'Malgun Gothic';padding:18px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #94A3B8;padding:5px}th{background:#0F172A;color:#fff}</style>
+  <h2>안전보건 관리 현황 반기 확정본 ${esc(o.half)}</h2><p>저장 ${esc(o.time)} · 잠금(수정 불가) · 기록 충족 기준 ${b.std.rate}%</p><table><tr><th>ID</th><th>의무</th><th>상태</th><th>대표 확정</th><th>증빙</th><th>계획</th><th>자동 %</th></tr>
+  ${b.items.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(ST[x[2]][0])}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td><td>${esc(x[5])}</td><td>${esc(x[6])}</td></tr>`).join('')}</table>`); w.document.close(); }
+/* ----- 개인별 정기교육 ----- */
+let EDU = null;
+(function () { const y = +today().slice(0, 4), opts = []; for (let yy = y; yy >= y - 1; yy--) opts.push(yy + 'H2', yy + 'H1'); $('half').innerHTML = opts.map(o => `<option ${o === halfNow() ? 'selected' : ''}>${o}</option>`).join(''); })();
+const hm = m => `${Math.floor(m / 60)}시간 ${String(m % 60).padStart(2, '0')}분`;
+async function eduLoad() { $('eduTbl').textContent = '불러오는 중…';
+  try { EDU = await api('edu', { half: $('half').value }); const M = EDU.months, P = EDU.people, cur = today().slice(0, 7), goal = M.indexOf(cur) >= 0 ? M.indexOf(cur) + 1 : M.length;
+    $('eduBasis').textContent = EDU.basis + ` · 반기 기준 생산직 ${hm(EDU.std.prod)} · 사무직 ${hm(EDU.std.office)} · 월 목표선 = 기준 ÷ 6`;
+    const tot = P.reduce((a, p) => a + p.total, 0), lackN = P.filter(p => p.lack > 0).length;
+    $('eduTbl').innerHTML = P.length ? `<table class="edu"><thead><tr><th>담당자</th><th>작업대</th>${M.map(m => `<th>${+m.slice(5)}월</th>`).join('')}<th>별도 교육</th><th>반기 누적</th><th>기준</th><th>부족</th></tr></thead><tbody>
+      ${P.map(p => { const late = p.total < p.need * goal / 6; return `<tr><td><b>${esc(p.name)}</b>${p.tbm ? '' : ' <span class="c s-unk">TBM 대상 외</span>'}</td><td>${esc(p.ws.join(', '))}</td>${M.map(m => `<td class="n">${p.months[m] ? hm(p.months[m]) : '-'}</td>`).join('')}<td class="n">${p.extra ? hm(p.extra) : '-'}</td><td class="n ${late ? 'lackc' : ''}">${hm(p.total)}</td><td class="n">${hm(p.need)}</td><td class="n ${p.lack ? 'lackc' : ''}">${p.lack ? hm(p.lack) : '충족'}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td colspan="${M.length + 3}">합계·평균 · ${P.length}명</td><td class="n">평균 ${hm(Math.round(tot / P.length))}</td><td></td><td class="n">부족 ${lackN}명</td></tr></tfoot></table>` : '작업대 배치표(건강증진 스트레칭 메뉴)에 등록된 담당자가 없습니다.';
+  } catch (e) { $('eduTbl').textContent = e.message; } }
+$('half').onchange = eduLoad;
+$('exAdd').onclick = async () => { $('exMsg').textContent = '저장 중…'; try { await api('eduadd', { name: $('exName').value, day: $('exDay').value, min: $('exMin').value, title: $('exTitle').value }); $('exMsg').textContent = '저장됨'; eduLoad(); } catch (e) { $('exMsg').textContent = e.message; } };
+$('eduXls').onclick = () => { if (!EDU) return; const M = EDU.months, th = h => `<th style="background:#0F172A;color:#fff;border:1px solid #94A3B8;padding:5px">${h}</th>`, td = v => `<td style="border:1px solid #CBD5E1;padding:4px">${esc(v)}</td>`;
+  const html = `<html><head><meta charset="utf-8"></head><body style="font-family:'맑은 고딕'"><table><tr><td colspan="${M.length + 6}" style="background:#1B3A6B;color:#fff;font-size:14pt;font-weight:bold;padding:8px">㈜엠솔루션 개인별 정기교육 누적 (${esc(EDU.half)})</td></tr><tr><td colspan="${M.length + 6}">${esc(EDU.basis)}</td></tr>
+  <tr>${['담당자', '작업대', ...M.map(m => +m.slice(5) + '월(분)'), '별도(분)', '누적(분)', '기준(분)', '부족(분)'].map(th).join('')}</tr>${EDU.people.map(p => `<tr>${[p.name, p.ws.join(', '), ...M.map(m => p.months[m] || 0), p.extra, p.total, p.need, p.lack].map(td).join('')}</tr>`).join('')}</table></body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' })); a.download = `개인별정기교육_${EDU.half}.xls`; a.click(); };
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $('tSig').classList.toggle('hide', b.dataset.tab !== 'sig'); $('tEdu').classList.toggle('hide', b.dataset.tab !== 'edu'); $('tSnap').classList.toggle('hide', b.dataset.tab !== 'snap'); if (b.dataset.tab === 'edu' && !EDU) eduLoad(); });
+</script></body></html>
