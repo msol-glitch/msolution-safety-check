@@ -238,7 +238,8 @@ function drawer(id) {
    <button class="btn" id="pAdd" style="margin-top:8px">계획 저장</button> <span class="err" id="pMsg"></span></div></div>`;
   $('dwX').onclick = () => dw.classList.add('hide');
   dw.querySelectorAll('[data-view]').forEach(b => b.onclick = async () => { const box = $('pv_' + b.dataset.view); box.textContent = '불러오는 중…';
-    try { const o = await api('file', { id: b.dataset.view }); box.innerHTML = (o.data.startsWith('data:image') ? `<img class="pv" src="${o.data}">` : `<a href="${o.data}" download="증빙.pdf">PDF 원본 내려받기</a>`) + (o.same ? '<div class="note">원본 확인값 일치</div>' : '<div class="err">원본 확인값 불일치 — 변경 의심</div>'); } catch (e) { box.textContent = e.message; } });
+    try { const o = await api('file', { id: b.dataset.view }); let pv = ''; if (o.data.startsWith('data:image')) pv = `<img class="pv" src="${o.data}">`; else { try { const P = await pdfPages(o.data, 1); pv = `<img class="pv" src="${P.pages[0]}"><div class="note">PDF 1/${P.total}쪽 미리보기</div>`; } catch (er) { pv = `<div class="err">${esc(er.message)}</div>`; } pv += `<a href="${o.data}" download="증빙.pdf" style="color:#93C5FD">PDF 원본 내려받기</a>`; }
+      box.innerHTML = pv + (o.same ? '<div class="note">원본 확인값 일치</div>' : '<div class="err">원본 확인값 불일치 — 변경 의심</div>'); } catch (e) { box.textContent = e.message; } });
   dw.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!SIG) { $('sigBtn').click(); $('sigMsg').textContent = '이행 확정에는 대표 서명이 필요합니다. 서명을 먼저 등록해 주세요.'; return; }
     b.disabled = true; b.textContent = '확정 중…'; try { await api('confirm', { item: id, ev: b.dataset.cf }); D = await api('load'); draw(); drawer(id); } catch (e) { b.disabled = false; b.textContent = e.message; } });
   dw.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => printCert(id, b.dataset.pr, b));
@@ -252,12 +253,23 @@ function drawer(id) {
     try { await api('plan', { item: id, who: $('pW').value, due: $('pD').value, memo: $('pM').value }); D = await api('load'); draw(); drawer(id); } catch (e) { m.textContent = e.message; } };
 }
 function alertBox(b, t) { b.textContent = t; }
+/* PDF 증빙 → 1쪽 이미지 (pdf.js, 필요할 때만 불러옴) */
+let PDFJS = null;
+function loadPdfJs() { if (PDFJS) return PDFJS; PDFJS = new Promise((ok, no) => { const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); };
+  s.onerror = () => { PDFJS = null; no(new Error('PDF 보기 도구를 불러오지 못했습니다')); }; document.head.appendChild(s); }); return PDFJS; }
+async function pdfPages(dataUrl, max) { const lib = await loadPdfJs(), bin = atob(dataUrl.split(',')[1]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const doc = await lib.getDocument({ data: u8 }).promise, out = [];
+  for (let n = 1; n <= Math.min(doc.numPages, max || 1); n++) { const pg = await doc.getPage(n), vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', 0.85)); }
+  return { pages: out, total: doc.numPages }; }
 /* ----- 증빙 확인서 출력 (A4) ----- */
 async function printCert(id, evId, btn) {
   const r = BY[id], e = window._S[id].evs.find(x => x.id === evId), cf = D.cf.filter(c => c.item === id && c.ev === evId && c.act === '이행 확정').slice(-1)[0];
   let img = '';
   if (e.hasFile) { btn.textContent = '불러오는 중…'; try { const o = await api('file', { id: evId }); img = o.data; } catch (er) { btn.textContent = er.message; return; } btn.textContent = '증빙 확인서 출력'; }
-  const photo = img.startsWith('data:image') ? `<img src="${img}">` : img ? '<div class="pdf">PDF 원본 증빙 — 원본은 시스템에서 [원본 보기]로 확인</div>' : `<div class="pdf">시스템 화면 증빙: ${esc(e.sys)}<br>(대표 PC 메인 화면의 해당 메뉴에서 열람)</div>`;
+  let pdfNote = ''; if (img && !img.startsWith('data:image')) { btn.textContent = 'PDF 변환 중…'; try { const P = await pdfPages(img, 1); img = P.pages[0]; pdfNote = ` · PDF 1/${P.total}쪽`; } catch (er) { img = ''; pdfNote = ' · PDF 변환 실패(원본 보기로 확인)'; } btn.textContent = '증빙 확인서 출력'; }
+  const photo = img.startsWith('data:image') ? `<img src="${img}">` : e.hasFile ? '<div class="pdf">PDF 원본 증빙 — 원본은 시스템에서 [원본 보기]로 확인</div>' : `<div class="pdf">시스템 화면 증빙: ${esc(e.sys)}<br>(대표 PC 메인 화면의 해당 메뉴에서 열람)</div>`;
   const stamp = cf ? `<div class="st"><b>증빙 확인 완료</b>${SIG ? `<img class="sg" src="${SIG}">` : ''}<br>확인일시 ${esc(cf.time)}<br>증빙 ${esc(e.id)} · 확인값 ${esc((e.hash || '').slice(0, 8) || '-')}</div>` : '<div class="st no"><b>대표 확정 전</b><br>이행 확정 후 다시 출력</div>';
   const no = 'MS-SF-증빙-' + e.id.replace(/^E-/, '20');
   const w = window.open('', '_blank'); w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(no)}</title><style>
@@ -278,7 +290,7 @@ table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid
 <tr><th>실시 내용</th><td>${esc(e.content || e.title)}</td><th>대상</th><td>${esc(e.target || '-')}</td></tr>
 <tr><th>실시일</th><td>${esc(e.day)}</td><th>등록일</th><td>${esc(e.time.slice(0, 10))}</td></tr>
 <tr><th>증빙 종류</th><td>${esc(e.kind)} · ${esc(e.title)}</td><th>보관 위치</th><td>${esc(e.place || '시스템 첨부')}</td></tr></table>
-<div class="phw"><div class="ph">${photo}</div>${stamp}</div><div class="cap">증빙 ${esc(e.id)} · 원본 그대로 (확인 도장은 사본에만)</div>
+<div class="phw"><div class="ph">${photo}</div>${stamp}</div><div class="cap">증빙 ${esc(e.id)}${pdfNote} · 원본 그대로 (확인 도장은 사본에만)</div>
 <div class="txt">위 증빙자료가 해당 안전보건 의무의 이행 근거임을 확인합니다.</div>
 <div class="ft"><img src="${LOGO}" alt="(주)엠솔루션"></div></div></div><script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close();
 }
