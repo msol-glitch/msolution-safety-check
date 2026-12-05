@@ -97,7 +97,7 @@ tr.it.r-od td:first-child{box-shadow:inset 3px 0 0 #EF4444}tr.it.r-bad td:first-
 <div id="tSnap" class="hide"><div class="card" style="margin-top:14px"><h2>반기 확정본 (저장 후 수정 불가 · 정정은 새 확정본)</h2><div id="snapList" style="padding:10px 12px"></div></div></div>
 </div>
 <div id="dw" class="hide"></div>
-<div id="sigOv" class="hide"><div class="bx"><b>대표 서명 등록</b><p class="note">이 서명은 대표자 PIN으로 [이행 확정]할 때만 확인 도장에 쓰입니다.</p><canvas id="sigPad" width="976" height="360"></canvas>
+<div id="sigOv" class="hide"><div class="bx"><b>대표 서명 등록</b><p class="note">이 서명은 대표자 PIN으로 [이행 확정]할 때만 확인 도장에 쓰입니다.</p><div style="margin:8px 0;padding:8px;border:1px dashed #475569"><b style="font-size:12px">쉬운 방법: 흰 종이에 펜으로 서명 → 휴대폰 사진 → 여기에 올리기</b> <input type="file" id="sigFile" accept="image/*" style="font-size:12px"><div class="note">흰 배경은 자동으로 지우고 서명 글씨만 남깁니다. 아래 칸에서 확인 후 [저장]</div></div><canvas id="sigPad" width="976" height="360"></canvas>
 <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end"><button class="btn" id="sigClr">지우기</button><button class="btn" id="sigNo">취소</button><button class="btn p" id="sigOk">저장</button></div><div class="err" id="sigMsg"></div></div></div>
 <script>
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyk3NwZ25Kdqh1wdc2jvldoyZyuHNU3ebPPFxOh4UYn6TvLj6Fi_ZGpWgEz3b5yf0na/exec';
@@ -239,7 +239,7 @@ function drawer(id) {
   $('dwX').onclick = () => dw.classList.add('hide');
   dw.querySelectorAll('[data-view]').forEach(b => b.onclick = async () => { const box = $('pv_' + b.dataset.view); box.textContent = '불러오는 중…';
     try { const o = await api('file', { id: b.dataset.view }); box.innerHTML = (o.data.startsWith('data:image') ? `<img class="pv" src="${o.data}">` : `<a href="${o.data}" download="증빙.pdf">PDF 원본 내려받기</a>`) + (o.same ? '<div class="note">원본 확인값 일치</div>' : '<div class="err">원본 확인값 불일치 — 변경 의심</div>'); } catch (e) { box.textContent = e.message; } });
-  dw.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!SIG) return alertBox(b, '먼저 [대표 서명 등록]을 해 주세요');
+  dw.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!SIG) { $('sigBtn').click(); $('sigMsg').textContent = '이행 확정에는 대표 서명이 필요합니다. 서명을 먼저 등록해 주세요.'; return; }
     b.disabled = true; b.textContent = '확정 중…'; try { await api('confirm', { item: id, ev: b.dataset.cf }); D = await api('load'); draw(); drawer(id); } catch (e) { b.disabled = false; b.textContent = e.message; } });
   dw.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => printCert(id, b.dataset.pr, b));
   if ($('cfX')) $('cfX').onclick = async () => { const why = prompt('확정 취소 사유'); if (!why) return; try { await api('cancel', { item: id, why }); D = await api('load'); draw(); drawer(id); } catch (e) { $('cfX').textContent = e.message; } };
@@ -283,9 +283,20 @@ table{width:100%;border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid
 <div class="ft"><img src="${LOGO}" alt="(주)엠솔루션"></div></div></div><script>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close();
 }
 /* ----- 서명 ----- */
-$('sigBtn').onclick = () => { $('sigOv').classList.remove('hide'); const c = $('sigPad'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.lineWidth = 6; x.lineCap = 'round'; x.strokeStyle = '#1E3A8A';
+$('sigBtn').onclick = () => { $('sigOv').classList.remove('hide'); const c = $('sigPad'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.lineWidth = 7; x.lineCap = 'round'; x.strokeStyle = '#1E3A8A';
   let on = false; const pt = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * c.width / b.width, (e.clientY - b.top) * c.height / b.height]; };
-  c.onpointerdown = e => { on = true; x.beginPath(); x.moveTo(...pt(e)); }; c.onpointermove = e => { if (on) { x.lineTo(...pt(e)); x.stroke(); } }; c.onpointerup = () => on = false; };
+  c.onpointerdown = e => { on = true; c.setPointerCapture(e.pointerId); x.beginPath(); x.moveTo(...pt(e)); }; $('sigFile').value = ''; c.onpointermove = e => { if (on) { x.lineTo(...pt(e)); x.stroke(); } }; c.onpointerup = () => on = false; };
+$('sigFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { const c = $('sigPad'), x = c.getContext('2d'), W = 1600, s = Math.min(1, W / img.width), w = Math.round(img.width * s), h = Math.round(img.height * s);
+    const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d'); tx.drawImage(img, 0, 0, w, h);
+    const d = tx.getImageData(0, 0, w, h), p = d.data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let i = 0; i < p.length; i += 4) { const l = 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
+      if (l > 140) p[i + 3] = 0; else { const a = Math.min(255, Math.round((140 - l) * 3)); p[i] = 30; p[i + 1] = 58; p[i + 2] = 138; p[i + 3] = a; const k = i / 4, xx = k % w, yy = (k / w) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
+    tx.putImageData(d, 0, 0); x.clearRect(0, 0, c.width, c.height);
+    if (x1 <= x0) { $('sigMsg').textContent = '서명을 찾지 못했어요. 흰 종이에 진한 펜으로 다시 찍어 주세요.'; return; }
+    const pad = 10, bw = x1 - x0 + pad * 2, bh = y1 - y0 + pad * 2, r = Math.min(c.width / bw, c.height / bh);
+    x.drawImage(t, x0 - pad, y0 - pad, bw, bh, (c.width - bw * r) / 2, (c.height - bh * r) / 2, bw * r, bh * r); $('sigMsg').textContent = '서명만 남겼어요. 확인 후 [저장]'; URL.revokeObjectURL(u); };
+  img.src = u; };
 $('sigClr').onclick = () => $('sigPad').getContext('2d').clearRect(0, 0, 976, 360);
 $('sigNo').onclick = () => $('sigOv').classList.add('hide');
 $('sigOk').onclick = async () => { $('sigMsg').textContent = '저장 중…'; try { const s = $('sigPad').toDataURL('image/png'); await api('sig', { sign: s }); SIG = s; D.sig = true; $('sigOv').classList.add('hide'); $('sigMsg').textContent = ''; } catch (e) { $('sigMsg').textContent = e.message; } };
