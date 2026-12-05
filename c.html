@@ -35,6 +35,7 @@ tfoot td{background:#E2E8F0;font-weight:700}
 #dw h3 button{background:none;border:1px solid #64748B;color:#fff;padding:2px 8px}
 #dw .b{padding:12px 14px}#dw .sec{margin-top:14px;border-top:1px solid #E2E8F0;padding-top:10px}#dw .sec>b{display:block;margin-bottom:6px}
 .ev{border:1px solid #CBD5E1;padding:8px;margin-bottom:8px}.ev .t{font-weight:700}.ev .m{color:#64748B;font-size:11.5px;margin:3px 0 6px}
+.mb{display:flex;gap:6px;align-items:flex-end;margin:6px 0;font-size:10.5px;color:#94A3B8;text-align:center}.mb span{flex:1}.mb i{display:block;background:#EAB308;margin:0 auto 2px;width:70%;opacity:.8}
 .pv{max-width:100%;max-height:360px;display:block;margin:6px 0;border:1px solid #E2E8F0}
 .f label{display:block;font-size:11.5px;color:#475569;margin:7px 0 3px}.f input,.f select,.f textarea{width:100%;padding:6px;border:1px solid #CBD5E1}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -85,8 +86,8 @@ tr.it.r-od td:first-child{box-shadow:inset 3px 0 0 #EF4444}tr.it.r-bad td:first-
 <div id="tSig">
 <div class="kp" id="kp"></div>
 <div class="row"><div class="card"><h2>취약 항목 <small style="font-weight:400;color:#64748B">기한 경과 → 보완 계획 → 기록 부족</small></h2><div class="wk" id="weak"></div></div>
-<div class="card"><h2><span>항목별 현황 <small style="font-weight:400;color:#64748B">· 자동 판정은 '기록 충족/부족'까지 · '이행'은 대표 확정</small></span><span id="flt"></span></h2>
-<table><thead><tr><th style="width:24%">의무</th><th style="width:6%">구분</th><th style="width:10%">주기</th><th style="width:26%">자동 판정·증빙 (근거)</th><th style="width:12%">상태</th><th>담당·예정일 / 확정</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><td colspan="6" id="foot"></td></tr></tfoot></table></div></div>
+<div class="card"><h2><span>항목별 현황 <small style="font-weight:400;color:#64748B">· 시스템 기록이 있으면 '이행중' 자동 · '이행'은 대표 확정</small></span><span id="flt"></span></h2>
+<table><thead><tr><th style="width:24%">의무</th><th style="width:6%">구분</th><th style="width:10%">주기</th><th style="width:26%">시스템 연동·증빙 (근거)</th><th style="width:12%">상태</th><th>담당·예정일 / 확정</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><td colspan="6" id="foot"></td></tr></tfoot></table></div></div>
 <div class="ft"><div>상태 변경·이행 확정은 확정자·시각·원본 확인값과 함께 이력으로 쌓임(삭제 없음) · 의무 목록 기준 법령 확인일: <b id="lawDay">원문 대조 전</b></div>
 <div><button class="btn" id="sigBtn">대표 서명 등록</button> <button class="btn p" id="snapBtn">반기 확정본 저장 (잠금)</button></div></div>
 </div>
@@ -150,10 +151,20 @@ const R = [
  ['A02','아차사고·위험요인 제보','상시','위험성평가 지침 (근로자 참여)','own','',0],
  ['A03','기록 보존','3년 (일부 5년)','산업안전보건법','must','',0]
 ];
+/* v28 시스템 기록 연동 (2026-12-05 대표 직권) — 기록이 있으면 '이행중' 자동, '이행'은 대표 확정 */
+const LINK = { D02: ['hz', 'act', 'risk'], D03: ['bud'], D05: ['hz', 'ack', 'sha_stop'], D06: ['sha_fire'], D08: ['sha_ext'], O01: ['patrol'],
+  R01: ['r0', 'risk'], R02: ['risk'], R03: ['tbm', 'sha_risk'], E01: ['tbm'], F01: ['patrol'], F02: ['tbm'], F04: ['robot'], F06: ['dust'], F07: ['fives'],
+  F08: ['ppe', 'sha_ppe'], S01: ['fire'], S02: ['sha_fire'], H01: ['sha_health'], A02: ['hz'], A03: ['backup'] };
+const FIXED = { r0: { n: 1, src: '참여형 위험성평가 원본 (2026 하반기) — 통합관리 위험성평가 메뉴', fixed: true } };
+const SRCNAME = { tbm: 'TBM 기록', patrol: '순회점검 기록', fives: '3정5행 기록', fire: '순회점검 소방·비상 항목', robot: '순회점검 로봇 항목' };
+function linksOf(id) { return (LINK[id] || []).map(k => { const a = D.auto[k], l = (D.link || {})[k] || FIXED[k];
+  if (a && a.pct != null) return { k, rate: true, on: a.d > 0 && a.pct >= D.std.rate, low: a.d > 0 && a.pct < D.std.rate, src: SRCNAME[k] || k, text: `${a.text} (${a.pct}%)` };
+  if (l) return { k, on: l.n > 0, src: l.src, text: l.fixed ? '시스템 등록' : `최근 ${l.days}일 ${l.n.toLocaleString()}건${l.last ? ' · 마지막 ' + l.last : ''}`, m: l.m };
+  return { k, on: false, src: k, text: '기록 없음 (시트 확인 필요)' }; }); }
 const ITEMS = R.filter(r => r.length > 1), BY = Object.fromEntries(ITEMS.map(r => [r[0], r]));
 const TY = { must: '필', cond: '해당 시', own: '사내' };
 const SYS = ['TBM 월간 일지', '순회점검 월간 체크시트', '3정5행 월간 체크시트', '안전보건 예산', '보호구 지급대장', '위험 제보·수시평가', '안전보건 활동 기록', '집진기 점검'];
-const ST = { ok: ['이행', 's-ok'], rec: ['기록 충족 · 확정 대기', 's-rec'], bad: ['보완 계획', 's-bad'], od: ['기한 경과', 's-od'], lack: ['기록 부족', 's-lack'], unk: ['검토 중', 's-unk'] };
+const ST = { ok: ['이행', 's-ok'], rec: ['이행중', 's-rec'], bad: ['보완 계획', 's-bad'], od: ['기한 경과', 's-od'], lack: ['기록 부족', 's-lack'], unk: ['검토 중', 's-unk'] };
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const addM = (d, m) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + m); return x.toISOString().slice(0, 10); };
@@ -181,33 +192,33 @@ setInterval(() => { if (D && $('dw').classList.contains('hide')) api('load').the
 /* ----- 상태 판정 ----- */
 function stateOf(id) {
   const it = BY[id], now = today(), evs = D.ev.filter(e => e.item === id), cf = D.cf.filter(c => c.item === id), last = cf[cf.length - 1];
-  const pl = D.pl.filter(p => p.item === id).slice(-1)[0], au = it[5] ? D.auto[it[5]] : null, std = D.std.rate;
-  const o = { evs, plan: pl, auto: au, conf: null };
+  const pl = D.pl.filter(p => p.item === id).slice(-1)[0], lk = linksOf(id), sysOn = lk.some(x => x.on), sysLow = lk.some(x => x.low);
+  const o = { evs, plan: pl, links: lk, sysOn, conf: null };
   if (last && last.act === '이행 확정') {
     const ev = evs.find(e => e.id === last.ev); o.conf = last; o.confEv = ev;
     if (it[6] && ev && ev.day && addM(ev.day, it[6]) < now) { o.s = 'od'; o.why = `갱신 주기(${it[6]}개월) 경과 · 실시 ${ev.day}`; return o; }
     o.s = 'ok'; return o;
   }
-  if (pl && !evs.length) { o.s = pl.due < now ? 'od' : 'bad'; return o; }
-  if (evs.length || (au && au.d && au.pct >= std)) { o.s = 'rec'; return o; }
+  if (pl && !evs.length && !sysOn) { o.s = pl.due < now ? 'od' : 'bad'; return o; }
+  if (evs.length || sysOn) { o.s = 'rec'; return o; }
   if (pl) { o.s = pl.due < now ? 'od' : 'bad'; return o; }
-  if (au && au.d) { o.s = 'lack'; return o; }
+  if (sysLow) { o.s = 'lack'; return o; }
   o.s = 'unk'; return o;
 }
 function draw() {
   const S = {}; ITEMS.forEach(r => S[r[0]] = stateOf(r[0])); window._S = S;
   const cnt = k => ITEMS.filter(r => S[r[0]].s === k).length;
   $('hdR').innerHTML = `자동 갱신 5분 · 마지막 ${esc(D.now)}<br>기록 충족 기준 ${D.std.rate}% · 최근 30일 가동 ${D.auto.workDays}일`;
-  const K = [['all', '관리 항목', ITEMS.length, ''], ['ok', '이행 (대표 확정)', cnt('ok'), 'ok'], ['rec', '기록 충족 · 확정 대기', cnt('rec'), 'rec'], ['bad', '보완 계획', cnt('bad'), 'bad'], ['od', '기한 경과', cnt('od'), 'od'], ['lack', '기록 부족', cnt('lack'), 'lack'], ['unk', '검토 중', cnt('unk'), '']];
+  const K = [['all', '관리 항목', ITEMS.length, ''], ['ok', '이행 (대표 확정)', cnt('ok'), 'ok'], ['rec', '이행중 (시스템 연동)', cnt('rec'), 'rec'], ['bad', '보완 계획', cnt('bad'), 'bad'], ['od', '기한 경과', cnt('od'), 'od'], ['lack', '기록 부족', cnt('lack'), 'lack'], ['unk', '검토 중', cnt('unk'), '']];
   $('kp').innerHTML = K.map(([k, l, n, c]) => `<div class="k ${c} ${FLT === k ? 'on' : ''}" data-f="${k}">${k !== 'all' && n ? `<span class="lt lt-${k}"></span>` : ''}<i>${l}</i><b>${n}</b></div>`).join('');
   $('kp').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FLT = b.dataset.f; draw(); });
   const weak = ITEMS.filter(r => ['od', 'bad', 'lack'].includes(S[r[0]].s)).sort((a, b) => ['od', 'bad', 'lack'].indexOf(S[a[0]].s) - ['od', 'bad', 'lack'].indexOf(S[b[0]].s));
-  $('weak').innerHTML = weak.length ? weak.map(r => { const s = S[r[0]]; return `<div data-i="${r[0]}"><span class="lt lt-${s.s}"></span><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span><b>${esc(r[1])}</b>${s.plan ? `담당 ${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}` : s.why ? esc(s.why) : s.auto ? esc(s.auto.text) : ''}</div>`; }).join('') : '<div>취약 항목이 없습니다</div>';
+  $('weak').innerHTML = weak.length ? weak.map(r => { const s = S[r[0]]; return `<div data-i="${r[0]}"><span class="lt lt-${s.s}"></span><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span><b>${esc(r[1])}</b>${s.plan ? `담당 ${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}` : s.why ? esc(s.why) : s.links.length ? esc(s.links.map(x => x.text).join(' / ')) : ''}</div>`; }).join('') : '<div>취약 항목이 없습니다</div>';
   let html = '', pend = null, shown = 0;
   R.forEach(r => { if (r.length === 1) { pend = r[0]; return; } const s = S[r[0]]; if (FLT !== 'all' && s.s !== FLT) return;
     if (pend) { html += `<tr class="cat"><td colspan="6">${esc(pend)}</td></tr>`; pend = null; } shown++;
-    const auto = s.auto ? `<span class="c ${s.auto.pct >= D.std.rate ? 's-rec' : 's-lack'}">${s.auto.pct >= D.std.rate ? '기록 충족' : '기록 부족'}</span><br>${esc(s.auto.text)} (${s.auto.pct}%)` : '';
-    const ev = s.evs.length ? `<div>증빙 ${s.evs.length}건 · 최근 ${esc(s.evs[s.evs.length - 1].day)}</div>` : (s.auto ? '' : '<span style="color:#94A3B8">증빙 없음</span>');
+    const auto = s.links.map(x => `<div><span class="c ${x.on ? 's-rec' : x.low ? 's-lack' : 's-unk'}">${x.on ? '연동' : x.low ? '기록 부족' : '기록 없음'}</span> ${esc(x.src)} · ${esc(x.text)}</div>`).join('');
+    const ev = s.evs.length ? `<div>증빙 ${s.evs.length}건 · 최근 ${esc(s.evs[s.evs.length - 1].day)}</div>` : (s.links.length ? '' : '<span style="color:#94A3B8">증빙 없음</span>');
     const right = s.s === 'ok' ? `대표 확정 ${esc(s.conf.time)}` : s.plan ? `${esc(s.plan.who)} · 예정 ${esc(s.plan.due)}${s.plan.memo ? ' · ' + esc(s.plan.memo) : ''}` : s.why ? esc(s.why) : '';
     html += `<tr class="it r-${s.s}" data-i="${r[0]}"><td><b>${esc(r[1])}</b><div style="color:#64748B;font-size:11px">${esc(r[3])}</div></td><td><span class="ty ty-${r[4]}">${TY[r[4]]}</span></td><td>${esc(r[2])}</td><td>${auto}${ev}</td><td><span class="lt lt-${s.s}"></span><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span></td><td>${right}</td></tr>`; });
   $('rows').innerHTML = html; $('foot').textContent = `표시 ${shown}개 / 전체 ${ITEMS.length}개 · 이행 ${cnt('ok')} · 확정 대기 ${cnt('rec')} · 보완 계획 ${cnt('bad')} · 기한 경과 ${cnt('od')} · 기록 부족 ${cnt('lack')} · 검토 중 ${cnt('unk')}`;
@@ -221,7 +232,7 @@ function drawer(id) {
   dw.classList.remove('hide');
   dw.innerHTML = `<h3><span>${esc(r[1])}<br><small style="font-weight:400;font-size:11px">${TY[r[4]]} · ${esc(r[2])} · ${esc(r[3])}</small></span><button id="dwX">닫기</button></h3><div class="b">
    <div><span class="c ${ST[s.s][1]}">${ST[s.s][0]}</span> ${s.conf ? `대표 확정 ${esc(s.conf.time)} · 증빙 ${esc(s.conf.ev)}` : ''} ${s.why ? esc(s.why) : ''}</div>
-   ${s.auto ? `<div class="note">자동 판정 근거: ${esc(s.auto.text)} (${s.auto.pct}%, 기준 ${D.std.rate}%) · 시스템 기록 화면: 대표 PC 메인(m.html)의 해당 메뉴</div>` : ''}
+   ${s.links.length ? `<div class="sec"><b>시스템 연동 기록 (자동 · 5분마다 갱신)</b>${s.links.map(x => `<div class="ev"><div class="t"><span class="lt lt-${x.on ? 'rec' : x.low ? 'lack' : 'unk'}"></span>${esc(x.src)}</div><div class="m">${esc(x.text)}${x.rate ? ` · 기준 ${D.std.rate}%` : ''}</div>${x.m ? `<div class="mb">${Object.keys(x.m).map(k => `<span><i style="height:${Math.min(40, 4 + x.m[k] * 40 / Math.max(1, ...Object.values(x.m)))}px"></i>${+k.slice(5)}월<br>${x.m[k]}</span>`).join('')}</div>` : ''}${x.on && s.s !== 'ok' ? `<button class="btn p" data-sys="${esc(x.k)}">이 시스템 기록으로 이행 확정</button>` : ''}</div>`).join('')}<div class="note">원본은 대표 PC 메인(m.html)의 해당 메뉴에 있고, 다시 입력할 필요가 없습니다.</div></div>` : ''}
    <div class="sec"><b>증빙 (${s.evs.length}건)</b>${s.evs.length ? s.evs.slice().reverse().map(e => `<div class="ev"><div class="t">${esc(e.title)}</div>
      <div class="m">${esc(e.kind)} · 실시 ${esc(e.day)} · 등록 ${esc(e.time)} · ${esc(e.id)}${e.hash ? ' · 확인값 ' + esc(e.hash.slice(0, 8)) : ''}${e.sys ? ' · 시스템 화면: ' + esc(e.sys) : ''}</div>
      <div class="pvb" id="pv_${esc(e.id)}"></div>
@@ -242,6 +253,10 @@ function drawer(id) {
       box.innerHTML = pv + (o.same ? '<div class="note">원본 확인값 일치</div>' : '<div class="err">원본 확인값 불일치 — 변경 의심</div>'); } catch (e) { box.textContent = e.message; } });
   dw.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!SIG) { $('sigBtn').click(); $('sigMsg').textContent = '이행 확정에는 대표 서명이 필요합니다. 서명을 먼저 등록해 주세요.'; return; }
     b.disabled = true; b.textContent = '확정 중…'; try { await api('confirm', { item: id, ev: b.dataset.cf }); D = await api('load'); draw(); drawer(id); } catch (e) { b.disabled = false; b.textContent = e.message; } });
+  dw.querySelectorAll('[data-sys]').forEach(b => b.onclick = async () => { if (!SIG) { $('sigBtn').click(); $('sigMsg').textContent = '이행 확정에는 대표 서명이 필요합니다. 서명을 먼저 등록해 주세요.'; return; }
+    const x = s.links.find(y => y.k === b.dataset.sys); b.disabled = true; b.textContent = '확정 중…';
+    try { const o = await api('addev', { item: id, title: x.src + ' (시스템 기록)', day: today(), content: x.text, place: '통합관리시스템 원본', sys: x.src.slice(0, 30) });
+      await api('confirm', { item: id, ev: o.id }); D = await api('load'); draw(); drawer(id); } catch (e) { b.disabled = false; b.textContent = e.message; } });
   dw.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => printCert(id, b.dataset.pr, b));
   if ($('cfX')) $('cfX').onclick = async () => { const why = prompt('확정 취소 사유'); if (!why) return; try { await api('cancel', { item: id, why }); D = await api('load'); draw(); drawer(id); } catch (e) { $('cfX').textContent = e.message; } };
   $('eAdd').onclick = async () => { const m = $('eMsg'); m.textContent = '저장 중…';
@@ -264,12 +279,18 @@ async function pdfPages(dataUrl, max) { const lib = await loadPdfJs(), bin = ato
     await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; out.push(c.toDataURL('image/jpeg', 0.85)); }
   return { pages: out, total: doc.numPages }; }
 /* ----- 증빙 확인서 출력 (A4) ----- */
+function sysBox(id, e) { const L = linksOf(id), mo = [...new Set(L.flatMap(x => Object.keys(x.m || {})))].sort();
+  if (!L.length) return `<div class="pdf">시스템 화면 증빙: ${esc(e.sys)}<br>(대표 PC 메인 화면의 해당 메뉴에서 열람)</div>`;
+  return `<div style="width:100%;align-self:flex-start;padding:4mm"><div style="font-weight:700;margin-bottom:2mm">통합관리시스템 기록 요약 (출력 시점 ${esc(D.now)})</div>
+  <table><tr><th style="width:30%">기록</th><th>현황</th>${mo.map(m => `<th style="width:7%">${+m.slice(5)}월</th>`).join('')}</tr>
+  ${L.map(x => `<tr><td>${esc(x.src)}</td><td>${esc(x.text)}</td>${mo.map(m => `<td style="text-align:right">${x.m && x.m[m] != null ? x.m[m].toLocaleString() : '-'}</td>`).join('')}</tr>`).join('')}</table>
+  <div style="font-size:8.5pt;color:#475569;margin-top:3mm">원본: 통합관리시스템(m.html) 해당 메뉴의 원자료 · 건수는 기간 내 기록 수 · 확정 당시 내용: ${esc(e.content || '')}</div></div>`; }
 async function printCert(id, evId, btn) {
   const r = BY[id], e = window._S[id].evs.find(x => x.id === evId), cf = D.cf.filter(c => c.item === id && c.ev === evId && c.act === '이행 확정').slice(-1)[0];
   let img = '';
   if (e.hasFile) { btn.textContent = '불러오는 중…'; try { const o = await api('file', { id: evId }); img = o.data; } catch (er) { btn.textContent = er.message; return; } btn.textContent = '증빙 확인서 출력'; }
   let pdfNote = ''; if (img && !img.startsWith('data:image')) { btn.textContent = 'PDF 변환 중…'; try { const P = await pdfPages(img, 1); img = P.pages[0]; pdfNote = ` · PDF 1/${P.total}쪽`; } catch (er) { img = ''; pdfNote = ' · PDF 변환 실패(원본 보기로 확인)'; } btn.textContent = '증빙 확인서 출력'; }
-  const photo = img.startsWith('data:image') ? `<img src="${img}">` : e.hasFile ? '<div class="pdf">PDF 원본 증빙 — 원본은 시스템에서 [원본 보기]로 확인</div>' : `<div class="pdf">시스템 화면 증빙: ${esc(e.sys)}<br>(대표 PC 메인 화면의 해당 메뉴에서 열람)</div>`;
+  const photo = img.startsWith('data:image') ? `<img src="${img}">` : e.hasFile ? '<div class="pdf">PDF 원본 증빙 — 원본은 시스템에서 [원본 보기]로 확인</div>' : sysBox(id, e);
   const stamp = cf ? `<div class="st"><b>증빙 확인 완료</b>${SIG ? `<img class="sg" src="${SIG}">` : ''}<br>확인일시 ${esc(cf.time)}<br>증빙 ${esc(e.id)} · 확인값 ${esc((e.hash || '').slice(0, 8) || '-')}</div>` : '<div class="st no"><b>대표 확정 전</b><br>이행 확정 후 다시 출력</div>';
   const no = 'MS-SF-증빙-' + e.id.replace(/^E-/, '20');
   const w = window.open('', '_blank'); w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(no)}</title><style>
@@ -315,11 +336,11 @@ $('sigOk').onclick = async () => { $('sigMsg').textContent = '저장 중…'; tr
 /* ----- 반기 확정본 ----- */
 const halfNow = () => { const t = today(); return t.slice(0, 4) + 'H' + (+t.slice(5, 7) <= 6 ? 1 : 2); };
 $('snapBtn').onclick = async () => { if (!confirm(halfNow() + ' 확정본을 저장합니다. 저장 후 수정할 수 없습니다.')) return;
-  const body = JSON.stringify({ at: D.now, std: D.std, auto: D.auto, items: ITEMS.map(r => { const s = window._S[r[0]]; return [r[0], r[1], s.s, s.conf ? s.conf.time : '', s.evs.length, s.plan ? s.plan.who + ' ' + s.plan.due : '', s.auto ? s.auto.pct : '']; }) });
+  const body = JSON.stringify({ at: D.now, std: D.std, auto: D.auto, items: ITEMS.map(r => { const s = window._S[r[0]]; return [r[0], r[1], s.s, s.conf ? s.conf.time : '', s.evs.length, s.plan ? s.plan.who + ' ' + s.plan.due : '', s.links.filter(x => x.on).length + '/' + s.links.length]; }) });
   try { await api('snap', { half: halfNow(), body }); D = await api('load'); draw(); $('snapBtn').textContent = '저장됨'; } catch (e) { $('snapBtn').textContent = e.message; } };
 async function snapView(i) { const o = await api('snapget', { i }); const b = JSON.parse(o.body); const w = window.open('', '_blank');
   w.document.write(`<!doctype html><meta charset="utf-8"><title>반기 확정본 ${esc(o.half)}</title><style>body{font-family:'Malgun Gothic';padding:18px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #94A3B8;padding:5px}th{background:#0F172A;color:#fff}</style>
-  <h2>안전보건 관리 현황 반기 확정본 ${esc(o.half)}</h2><p>저장 ${esc(o.time)} · 잠금(수정 불가) · 기록 충족 기준 ${b.std.rate}%</p><table><tr><th>ID</th><th>의무</th><th>상태</th><th>대표 확정</th><th>증빙</th><th>계획</th><th>자동 %</th></tr>
+  <h2>안전보건 관리 현황 반기 확정본 ${esc(o.half)}</h2><p>저장 ${esc(o.time)} · 잠금(수정 불가) · 기록 충족 기준 ${b.std.rate}%</p><table><tr><th>ID</th><th>의무</th><th>상태</th><th>대표 확정</th><th>증빙</th><th>계획</th><th>시스템 연동</th></tr>
   ${b.items.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(ST[x[2]][0])}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td><td>${esc(x[5])}</td><td>${esc(x[6])}</td></tr>`).join('')}</table>`); w.document.close(); }
 /* ----- 개인별 정기교육 ----- */
 let EDU = null;
