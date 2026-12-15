@@ -3334,17 +3334,29 @@ $('tbmBigBtn').onclick = tbmBig; $('bigClose').onclick = () => $('bigDlg').close
   #xmasSnow{position:fixed!important;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:40;background:transparent!important;border:0!important;border-radius:0!important;margin:0!important;box-shadow:none!important;touch-action:auto!important}
   .xmas-garland{height:22px;margin:-6px -4px 4px;pointer-events:none;overflow:hidden}
   .xmas-garland svg{display:block;width:100%;height:26px}
-  .xmas-garland .b{animation:xmTw 2.4s ease-in-out infinite}
-  .xmas-garland .b:nth-child(3n){animation-delay:.8s}.xmas-garland .b:nth-child(3n+1){animation-delay:1.6s}
+  .xmas-garland{height:30px!important}
+  .xmas-garland svg{height:30px!important;overflow:visible}
+  .xmas-garland .b{animation:xmBulb 1.2s ease-in-out infinite}
+  .xmas-garland .b.o{animation-delay:.6s}
+  @keyframes xmBulb{0%,100%{opacity:1}45%{opacity:1}55%{opacity:.18}90%{opacity:.18}}
   @keyframes xmTw{0%,100%{opacity:1}50%{opacity:.35}}
   html.xmas .xmas-hi{margin:4px 0 0;font-size:13px;font-weight:700;color:#B91C1C;letter-spacing:.2px}
   html.xmas .xmas-hi span{color:#166534}
   html.xmas .menu .h19task{background:linear-gradient(135deg,#14532D 0%,#0F2E1D 55%,#3B0D0D 100%)}
   html.xmas .h19task::after{border:1px dashed rgba(250,204,21,.55)}
-  html.xmas .menu .h19task::before{content:"";position:absolute;right:14px;top:-9px;width:46px;height:22px;pointer-events:none;
+  html.xmas .menu .h19task::before{content:"";position:absolute;left:18px;top:-9px;width:46px;height:22px;pointer-events:none;
     background:radial-gradient(circle at 23px 13px,#DC2626 5px,transparent 6px),radial-gradient(ellipse at 12px 11px,#15803D 11px,transparent 12px),radial-gradient(ellipse at 34px 11px,#15803D 11px,transparent 12px)}
   html.xmas .menu .h19task .h19tbm{background:#FACC15}
   html.xmas #v19home .h19list{box-shadow:inset 0 3px 0 #DC2626}
+  html.xmas #v19home{position:relative}
+  html.xmas #v19home .h19top{position:relative;z-index:2}
+  .xm-rope{position:absolute;right:2px;top:0;width:54px;height:160px;pointer-events:none;overflow:visible}
+  .xm-rope .rp{position:absolute;left:26px;top:0;width:2px;z-index:1;background:repeating-linear-gradient(#8B5A2B 0 4px,#C08A4E 4px 8px);height:0;animation:xmRope 9s ease-in-out infinite}
+  .xm-rope .sn{position:absolute;left:0;top:-80px;width:54px;height:71px;z-index:6;transform-origin:27px 0;animation:xmDrop 9s ease-in-out infinite}
+  .xm-rope .sn svg{width:54px;height:71px}
+  @keyframes xmRope{0%{height:0}18%{height:96px}26%{height:88px}34%{height:96px}70%{height:96px}86%{height:0}100%{height:0}}
+  @keyframes xmDrop{0%{top:-80px;transform:rotate(0)}18%{top:84px;transform:rotate(0)}26%{top:76px;transform:rotate(-8deg)}34%{top:84px;transform:rotate(7deg)}42%{transform:rotate(-5deg)}50%{transform:rotate(4deg)}58%{transform:rotate(-2deg)}70%{top:84px;transform:rotate(0)}86%{top:-80px}100%{top:-80px}}
+  @media (prefers-reduced-motion:reduce){.xm-rope .rp,.xm-rope .sn{animation:none}.xm-rope .rp{height:96px}.xm-rope .sn{top:84px}}
   #mbotFab.xm svg{animation:mbotBob 3s ease-in-out infinite}
   #mbotFab.xm .tag{background:#B91C1C}
 
@@ -3423,11 +3435,24 @@ $('tbmBigBtn').onclick = tbmBig; $('bigClose').onclick = () => $('bigDlg').close
     const sl = o.querySelector('#sl19'); if (sl && !sl.querySelector('.xm-gift')) sl.insertAdjacentHTML('beforeend', GIFT); };
   new MutationObserver(spDeco).observe(document.body, { childList: true, subtree: true }); spDeco();
   /* 홈 맨 위 전구 줄 + 인사 한 줄 (홈 화면이 다시 그려져도 다시 붙임) */
-  const G = '<svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q25 16 50 4 T100 4 T150 4 T200 4 T250 4 T300 4 T350 4 T400 4" stroke="#14532D" stroke-width="2" fill="none"/>'
-    + [25, 75, 125, 175, 225, 275, 325, 375].map((p, i) => `<circle class="b" cx="${p}" cy="${i % 2 ? 12 : 13}" r="4.5" fill="${['#DC2626', '#FACC15', '#16A34A', '#2563EB'][i % 4]}"/>`).join('') + '</svg>';
+  const G = '<svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="xmGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+    + '<path d="M0 4 Q25 16 50 4 T100 4 T150 4 T200 4 T250 4 T300 4 T350 4 T400 4" stroke="#14532D" stroke-width="2" fill="none"/>'
+    + [25, 75, 125, 175, 225, 275, 325, 375].map((p, i) => { const c = ['#FF3B3B', '#FFD60A', '#22E06B', '#3B9BFF'][i % 4];
+      return `<rect x="${p - 2.5}" y="${i % 2 ? 8 : 9}" width="5" height="4" rx="1" fill="#3F3F46"/><ellipse class="b${i % 2 ? ' o' : ''}" cx="${p}" cy="${i % 2 ? 17 : 18}" rx="5" ry="6.5" fill="${c}" filter="url(#xmGlow)"/>`; }).join('') + '</svg>';
+  const SANTA = '<svg viewBox="0 0 44 58" width="44" height="58">'
+    + '<path d="M14 27 L20 10 M30 27 L24 12" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>'
+    + '<circle cx="20.5" cy="9" r="3.2" fill="#14532D"/><circle cx="23.5" cy="12" r="3.2" fill="#14532D"/>'
+    + '<path d="M12 33 Q12 26 22 26 Q32 26 32 33 L32 45 L12 45Z" fill="#DC2626"/><path d="M21 26 L23 26 L23 45 L21 45Z" fill="#FFFFFF" opacity=".85"/>'
+    + '<rect x="12" y="39" width="20" height="3.6" fill="#1F2937"/><rect x="19.5" y="38.6" width="5" height="4.4" rx="1" fill="#FACC15"/>'
+    + '<circle cx="22" cy="21" r="6" fill="#FDE2C4"/><circle cx="20" cy="20" r=".9" fill="#111"/><circle cx="24" cy="20" r=".9" fill="#111"/><circle cx="22" cy="22" r="1.3" fill="#F87171"/>'
+    + '<path d="M15.5 22 Q22 35 28.5 22 Q25 25.5 22 25.5 Q19 25.5 15.5 22Z" fill="#FFFFFF"/>'
+    + '<path d="M16 16.5 Q19 7 27 9 Q30 11 28 16.5Z" fill="#DC2626"/><circle cx="28.5" cy="9.5" r="2.2" fill="#FFFFFF"/><rect x="15" y="15.5" width="14" height="3" rx="1.5" fill="#FFFFFF"/>'
+    + '<path d="M13.5 45 L14 52 L20 52 L20.5 45Z M23.5 45 L24 52 L30 52 L30.5 45Z" fill="#B91C1C"/>'
+    + '<path d="M12.5 52 L20.5 52 L20.5 56 L11 56Z M23.5 52 L31.5 52 L33 56 L23.5 56Z" fill="#111827"/></svg>';
   const deco = () => { const m = document.getElementById('v19home'); if (!m) return;
     const top = m.querySelector('.h19top'); if (!top) return;
     if (!m.querySelector('.xmas-garland')) { const g = document.createElement('div'); g.className = 'xmas-garland'; g.innerHTML = G; top.insertAdjacentElement('beforebegin', g); }
+    if (!m.querySelector('.xm-rope')) { const r = document.createElement('div'); r.className = 'xm-rope'; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<i class="rp"></i><div class="sn">' + SANTA + '</div>'; m.appendChild(r); }
     if (!m.querySelector('.xmas-hi')) { const h = document.createElement('div'); h.className = 'xmas-hi'; h.innerHTML = 'Merry Christmas · <span>안전하고 따뜻한 연말 보내세요</span>'; top.insertAdjacentElement('afterend', h); } };
   const hm = document.getElementById('v19home'); deco(); if (hm) new MutationObserver(deco).observe(hm, { childList: true });
 })();
