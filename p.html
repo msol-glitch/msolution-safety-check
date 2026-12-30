@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHwAAABQBAMAAAApXgzAAAAAMFBMVEUNTqEAAADy9v4Fq+3K6vtbo9iOs9hr0fes0ezo+f4HdsXb7Perq/1ch7uk3vq30e5amtN2AAAAEHRSTlP+AAz++v7n/vdZ/58D+wR86zJ2egAABMdJREFUeNqVmF1oHFUUgL+5u9P8tdmZiraNpvkRtBGSJgQFRbEB0YjYptRQlTaJQqEaQja21diCbgtqraAtQrUIWi2lP9g2ESlVkeahL4olwZ+HPpRsajUBxZnNNJrsZjM+7HSz3b27e2despNzvjn3nnPPuederWHLHiTPM5exF9+MXysofTh4AX2f/S6BxkByLKUk+qQ0XxPNeBtJACwA9gIkA4QB+LJNnJbSzNai8JwS+SSH8kPliz9FOI/OMlPBepeYGpNLGirtorT+pDgwtU36gWTdSBF42fYz3cJ6/tLOtyXCRPvGwvSS4992m4LQ1OXjEYn457vyjf5fADr7rWFLEBt1/zwpUTrjFPZ8UzK5AYHbopmxHolfaqOFR38jAALAKu3MlTrtLQXpKzYejrtDIt9TlfqryXH3Yhq3HUnwxDYjpSfHNdK4KDmYK48PjwBoKw25dYBg6ufIaonCvS0Aod7qcF4HeCnz6GGJ7BMDYGK6gP883DogkQX7DdBWjBfHxbQs8sMjUF5xtDjuGh2SyD9RB/pOiuO4U7LIG16JKopbH8oi/6bBxMsquJgckkX+qGb0KA3eeEsWeW1pWRgV17my2vjRlmm9WQHXYvY+WUXZYe6iOK6VWyFNMsl4bOIvBXwh0VZ5SrYxTEbHUHFdw7XuO2TLvmlICT8ScXfLxBGUcKExLVm38e/V8PiAqJUtEEMNZ3O5+6pEfqwwHkyX9QoC+H7S1ks+r749z/KOKlh3xm7Ycj0tomCd5+KGfIH+FlLBG3XpZgEnpllXHE8e0pwOmUqzkvXEwfkSWZR1V8XzsOLa+CMSjUDYVsLPGaasx9sYU7Ouf2EMSyLfYKvhzpj9oCTn19ao4XRQU51brwYUrQOx3MkvuCjizSzclhP5bUmUrYvJnLK86pI67hr3Zy+a0LhSvqee8YHsdNvrqlvHnMmafPwsPvClOZPv8IM7F7Oy5qVKfMydF5ZkOT7oxzp/B27ZlfS1F33hwclbGsSAhi/cDW3NfP2lp9kXjtab+XbW8GedeCAzVN9EfeJMZhjUN7g+8ZnRDOvaB7X4iju0Zfxr0w+WkvWMAf+jL5ovi6ptkf9l5vzitzbU4MO6AeCeq12sc2obtLkdoGw+Nfl0j6RjK+ETvQCJVwyAqnSP1FWIXjwKVae6+XjdBABf3fTdlaqbqkaeo5AAKn5/L9W9baoZNWCmu8+b+viMV4Nk9W5NnYf/UdXqxenjFguwNnlT12wAzbSkVwFNJghCdl2Vl1bO0y1azKByLjX6rnkA17VMWbu8Z7nlGoKYefi7dL5cmg3ZOBdSn1t5DCBW+tmLP0nwsq7Tph0cferOlRn5tmz3McduuxtAb+kBXLPvjLS5cyKd24+w/Hz26cs069YAUGuapsk9nqD0scdBf20X0Np61NMVq6qyLh3uM41YoAO4sgBo9Q/lD33ipOjLrkaN/V7Ov34dwC50ljkv3pcdjq2tgJWK9lCBa58fxUx2P7LlEDT2wpKN6wB36AHZ1YcHhYMlz+qzEWAQKB0sHaxYf9bl+oqrTnA9AD1z7dWzEXCCYXGVxBBbZ6G+fj+Dkb1Nn2qm9s6td10Rwwb2MxdJ1bmxdm/2B296QZzavDoKMPfG//8aX018voz2AAAAAElFTkSuQmCC">
 <title>안전통합시스템 | ㈜엠솔루션</title>
@@ -2294,7 +2294,7 @@ function v19gauge(n, base) {
     ${f > 0 ? `<path class="g19arc" d="M ${x0} ${y0} A ${r} ${r} 0 ${f * 270 > 180 ? 1 : 0} 1 ${x1} ${y1}" fill="none" stroke="#1B3A6B" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="5.5" fill="#E89A2C" stroke="#FBFAF7" stroke-width="2.5"/>` : ''}</svg>`;
 }
 function v19splashNeeded() { return team && !store.get('ms_v19_in_' + today()); }
-function nyOn() { const d = today().slice(5); return (d >= '01-01' && d <= '01-14') || /[?&]ny=1\b/.test(location.search); }
+function nyOn() { const d = today().slice(5); return d >= '12-30' || d <= '01-14' || /[?&]ny=1\b/.test(location.search); }
 function v19splash() {
   if (!v19splashNeeded() || nyOn()) return;   // 새해 기간엔 해돋이 첫 화면(v31)이 대신 뜸
   let o = $('v19sp'); if (!o) { o = document.createElement('div'); o.id = 'v19sp'; document.body.appendChild(o); }
@@ -3377,7 +3377,7 @@ $('tbmBigBtn').onclick = tbmBig; $('bigClose').onclick = () => $('bigDlg').close
 </style>
 <script>
 (function () {
-  const D = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), FROM = '2026-12-15', TO = '2026-12-31';
+  const D = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), FROM = '2026-12-15', TO = '2026-12-29';
   const force = /[?&]xmas=1\b/.test(location.search);   // 시험용 미리보기
   if (!force && (D < FROM || D > TO)) return;
   document.documentElement.classList.add('xmas');
@@ -3461,6 +3461,8 @@ $('tbmBigBtn').onclick = tbmBig; $('bigClose').onclick = () => $('bigDlg').close
 <style id="nyCss">
 /* v31 (2026-12-30 대표 확인 샘플): 새해 첫 화면 · 우리 공장 위험 표시 · 위치 찍는 위험 제보 */
 #v19home .h19food,#v19home #h19hz{display:none!important}
+#menu{grid-template-columns:minmax(0,1fr)}#v19home,#v19home>*,.hzc,.hzls{min-width:0;max-width:100%;box-sizing:border-box}.menu .hzli{min-width:0;box-sizing:border-box;overflow:hidden}
+html,body{touch-action:pan-x pan-y}
 body.nyon #mbotFab,body.nyon #mbotTip{display:none!important}
 .goldrun{position:relative;margin:12px 0 0;border-radius:18px;padding:2.5px;overflow:hidden;isolation:isolate}
 .goldrun::before{content:"";position:absolute;left:50%;top:50%;width:200%;height:600%;transform:translate(-50%,-50%) rotate(0deg);background:conic-gradient(from 0deg,transparent 0 62%,rgba(217,165,32,.15) 70%,#F6D365 82%,#FFF4C2 86%,#E0A92A 90%,transparent 96%);animation:goldspin 2.8s linear infinite;z-index:-1}
@@ -3470,7 +3472,7 @@ body.nyon #mbotFab,body.nyon #mbotTip{display:none!important}
 .hzc{margin-top:12px;background:#fff;border-radius:18px;overflow:hidden;color:#22262B}
 .hzc .hzh{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}.hzc .hzh b{font-size:15.5px;flex:1}.hzc .hzh span{font-size:12.5px;color:#5B6168}
 .hzc .hzg{display:flex;gap:4px 12px;flex-wrap:wrap;padding:0 14px 8px;font-size:12px;color:#5B6168}.hzc .hzg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
-.nymap{position:relative;background:#3d4046;touch-action:manipulation;min-height:120px}.nymap svg,.nymap canvas{display:block;width:100%}.nymap canvas,#nySun canvas{border:0!important;border-radius:0!important;margin:0!important;background:none!important;box-shadow:none!important}
+.nymap{position:relative;background:#3d4046;touch-action:pan-x pan-y;min-height:120px}.nymap svg,.nymap canvas{display:block;width:100%}.nymap canvas,#nySun canvas{border:0!important;border-radius:0!important;margin:0!important;background:none!important;box-shadow:none!important}
 .tw-ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .tw-lb{position:absolute;transform:translate(-50%,-100%);background:rgba(38,41,46,.92);color:#fff;border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:600;white-space:nowrap;line-height:1.4}
 .tw-lb.dim{opacity:.75}.tw-lb.out{background:rgba(60,70,50,.85);font-weight:500}
@@ -3533,7 +3535,7 @@ body.nyon #mbotFab,body.nyon #mbotTip{display:none!important}
 @media (prefers-reduced-motion:reduce){.tw-pin .rg,.goldrun::before,#nySun.ready .tap{animation:none}}
 </style>
 <script>
-/* ===== v31 (2026-12-30) 새해 첫 화면 · 메인 정리 · 우리 공장 위험 표시 · 위치 찍는 위험 제보 · 기한 지남 알림 =====
+/* ===== v31 (2026-12-30) 새해 첫 화면(12/30~1/14) · 메인 정리 · 우리 공장 위험 표시 · 위치 찍는 위험 제보 · 기한 지남 알림 =====
  *  기존 코드는 첫 화면 한 줄만 바꾸고 나머지는 맨 뒤에 덧붙임. 되돌리기: 이전 p.html 다시 올리기 */
 (()=>{'use strict';
 const TWB=[["inj","사출동","bldg",-30.98,9.74,20.15,16.23,0.7],["t1","조립1팀","bldg",-7.35,9.73,26.1,16.07,0],["t2","조립2팀","bldg",-0.93,-10.03,17.17,15.64,0],["vac","가운데 동 (진공 라인)","bldg",18.91,-10.69,21.17,19.98,0],["t3","조립3팀","bldg",39.31,-10.44,13.5,21.0,0],["gap","좁은 칸 (용도 확인)","bldg",30.94,-5.76,2.72,3.83,0],["iqc","수입검사·한도견본실","bldg",39.74,13.39,13.18,8.08,0],["robot","로봇 셀 (용도 확인)","bldg",-41.66,-8.5,9.35,15.3,0],["trf","변압기·호퍼실","bldg",-43.6,12.0,4.0,8.0,0],["yard","자재창고 (대차 보관)","ground",-23.71,-9.56,25.67,19.12,0],["front","앞마당","ground",18.7,8.06,23.8,16.18,0]];
@@ -3717,7 +3719,7 @@ function SUNF(box,cv,onTap,onFail){
     g.putImageData(im,0,0);return c}
   function mkGrain(){const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),im=g.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){const v=128+(rnd()-.5)*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=20}g.putImageData(im,0,0);return c}
   function ridge(n,rough,base,amp){const pts=[];for(let i=0;i<=n;i++)pts.push(0);const step=(lo,hi,d)=>{if(hi-lo<2)return;const m=(lo+hi)>>1;pts[m]=(pts[lo]+pts[hi])/2+(rnd()-.5)*d;step(lo,m,d*rough);step(m,hi,d*rough)};pts[0]=rnd()*.3;pts[n]=rnd()*.3;step(0,n,1);return pts.map(v=>base+v*amp)}
-  function size(){const r=box.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function size(){const r=box.getBoundingClientRect();dpr=Math.min(1.5,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
   const lerp=(a,b,t)=>a+(b-a)*t;const mix=(c1,c2,t)=>`rgb(${c1.map((v,i)=>Math.round(lerp(v,c2[i],t))).join(',')})`;
   const mixA=(c1,c2,t,a)=>`rgba(${c1.map((v,i)=>Math.round(lerp(v,c2[i],t))).join(',')},${a})`;
   const HZ=()=>H*0.575;
@@ -3823,7 +3825,7 @@ function SUNF(box,cv,onTap,onFail){
   }
   function start(){stop();size();seed=11;if(!clouds){clouds=mkClouds();grain=mkGrain();seed=23;ridgeF=ridge(64,.55,.035,.06);ridgeN=ridge(64,.6,.09,.10)}
     rockDawn=mkRocks(false);rockLit=mkRocks(true);
-    seaC=document.createElement('canvas');seaC.width=180;seaC.height=96;seaX=seaC.getContext('2d');seaImg=seaX.createImageData(seaC.width,seaC.height);
+    seaC=document.createElement('canvas');seaC.width=140;seaC.height=74;seaX=seaC.getContext('2d');seaImg=seaX.createImageData(seaC.width,seaC.height);
     ready=false;box.classList.remove('ready','go','bless');t0=performance.now();raf=requestAnimationFrame(frame)}
   function stop(){cancelAnimationFrame(raf)}
   const onSun=e=>{const s=box._sun,r=box.getBoundingClientRect();return !!s&&Math.hypot(e.clientX-r.left-s.x,e.clientY-r.top-s.y)<=Math.max(48,s.R*2.6)};
@@ -3863,7 +3865,7 @@ const placed=()=>HZ.filter(h=>h.x!==null);
 let rq=0,lastL='';const redraw=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(M2&&mapEl.clientWidth)M2.redraw()})};
 function home(){const h=$('v19home');if(!h||!team||!h.querySelector('.h19top'))return;const list=h.querySelector('.h19list');if(!list)return;
   const n=list.querySelector('[data-v="notice"]'),hs=list.querySelector('#h19hs');
-  if(n){let w=n;if(n.querySelector('.h19dot')){w=document.createElement('div');w.className='goldrun';w.appendChild(n)}else{w=document.createElement('div');w.className='h19list';w.appendChild(n)}
+  if(n){let w=n;if(n.querySelector('.h19dot')||nyOn()){w=document.createElement('div');w.className='goldrun';w.appendChild(n)}else{w=document.createElement('div');w.className='h19list';w.appendChild(n)}
     list.parentNode.insertBefore(w,list);if(hs){const a=document.createElement('div');a.className='h19list';a.appendChild(hs);list.parentNode.insertBefore(a,w)}}
   if(card.parentNode!==h)h.insertBefore(card,list);
   if(lastL!==pubLang()){lastL=pubLang();hide()}
@@ -3942,21 +3944,25 @@ function mgrPop(){if(popShown||!isMgr()||!LOADED||$('nySun')||busy()||!$('menu')
   pp.innerHTML=`<div class="b"><div class="h"><b>⚠ 확인 필요</b><span>기한이 지난 위험 제보 ${L.length}건</span></div><div class="l">${L.map(h=>`<button type="button" data-no="${esc(h.no)}"><span><b>${esc(h.t)}</b><small>${esc(h.team)} · 기한 ${esc(h.due.slice(5).replace('-','/'))}</small></span><span class="ny-late">${lateDays(h)}일 지남</span></button>`).join('')}</div><div class="f"><button type="button" class="n">나중에</button><button type="button" class="p">첫 건 바로 보기</button></div></div>`;
   pp.className='on';document.body.style.overflow='hidden';document.body.classList.add('nyon');pp.querySelector('.n').onclick=close;pp.querySelector('.p').onclick=()=>{close();detail(L[0].no)};pp.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{close();detail(b.dataset.no)})}
 
-/* ---------- 새해 첫 화면 (1/1~1/14) ---------- */
+/* ---------- 새해 첫 화면 (12/30~1/14) ---------- */
 const WISH={ko:['새해 소원을 빌어 주세요','무재해로 건강하게','해를 눌러 입장하세요',''],zh:['请许下新年愿望','新年快乐，平安健康','请点击太阳进入','衷心祝愿您的新年愿望成真'],vi:['Hãy ước một điều cho năm mới','Chúc mừng năm mới, an toàn và mạnh khỏe','Chạm vào mặt trời để vào','Chúc điều ước năm mới của bạn thành sự thật'],km:['សូមធ្វើសេចក្តីប្រាថ្នាសម្រាប់ឆ្នាំថ្មី','សួស្តីឆ្នាំថ្មី សុវត្ថិភាព និងសុខភាពល្អ','ចុចលើព្រះអាទិត្យដើម្បីចូល','សូមឱ្យសេចក្តីប្រាថ្នាឆ្នាំថ្មីរបស់អ្នកក្លាយជាការពិត'],in:['Buatlah permohonan untuk tahun baru','Selamat Tahun Baru, sehat dan selamat','Ketuk matahari untuk masuk','Semoga harapan tahun baru Anda terwujud'],ru:['Загадайте желание на Новый год','С Новым годом! Здоровья и безопасности','Нажмите на солнце, чтобы войти','Пусть ваше новогоднее желание сбудется'],kk:['Жаңа жылға тілек тілеңіз','Жаңа жылыңыз құтты болсын!','Кіру үшін күнді басыңыз','Жаңа жылдық тілегіңіз орындалсын']};
+const nyYear=()=>{const t=today();return +t.slice(0,4)+(t.slice(5,7)==='12'?1:0)};
 function sunShow(){if($('nySun'))return;const o=document.createElement('div');o.id='nySun';o.innerHTML=`<canvas></canvas><div class="tp"><img alt="㈜엠솔루션" src="${v19logo()}"><div><b></b><span></span></div></div><div class="ws"></div><div class="tap"></div><div class="ln"></div><div class="bl"></div>`;document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   const s$=s=>o.querySelector(s);
   const words=()=>{const l=pubLang(),ls=tLangs(),W=WISH[l]||WISH.ko;s$('.tp b').textContent=`${today().slice(0,4)}년 ${v19date()}`;s$('.tp span').textContent=TEAMS[team][0]+' · 무재해로 새해를 시작해요';
-    s$('.ws').innerHTML=`<b>${esc(WISH.ko[0])}</b><em>${esc(l==='ko'?today().slice(0,4)+'년도 '+W[1]:W[0])}</em><small>${Object.keys(WISH).filter(k=>k!=='ko'&&k!==l).map(k=>esc(WISH[k][0])).join('<br>')}</small>`;s$('.tap').textContent=l==='ko'?W[2]:WISH.ko[2]+' · '+W[2];
+    s$('.ws').innerHTML=`<b>${esc(WISH.ko[0])}</b><em>${esc(l==='ko'?nyYear()+'년도 '+W[1]:W[0])}</em><small>${Object.keys(WISH).filter(k=>k!=='ko'&&k!==l).map(k=>esc(WISH[k][0])).join('<br>')}</small>`;s$('.tap').textContent=l==='ko'?W[2]:WISH.ko[2]+' · '+W[2];
     s$('.bl').innerHTML=`<small>㈜엠솔루션 임직원 여러분</small><b>새해 소원이 꼭 이루어지기를</b><span>진심으로 바랍니다</span>${W[3]?`<i>${esc(W[3])}</i>`:''}`;
     s$('.ln').innerHTML=ls.length>1?ls.map(k=>`<button type="button" data-l="${k}" class="${k===l?'on':''}">${LANG[k]}</button>`).join(''):'';s$('.ln').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();store.set('ms_pub_lang',b.dataset.l);words();v19home();try{pubRender(PUB_ST);topicAckRender();evCardRender()}catch(er){}})};
-  words();let S=null;const done=()=>{store.set('ms_v19_in_'+today(),'1');o.classList.add('go');setTimeout(()=>{if(S)S.stop();o.remove();document.documentElement.style.overflow='';home();mgrPop()},560)};
+  words();let S=null;const done=()=>{store.set('ms_v19_in_'+today(),'1');store.set('ms_ny_in_'+today(),'1');o.classList.add('go');setTimeout(()=>{if(S)S.stop();o.remove();document.documentElement.style.overflow='';home();mgrPop()},560)};
   try{S=SUNF(o,s$('canvas'),()=>{o.classList.add('bless');setTimeout(done,2200)},done);S.start()}catch(e){console.warn('새해 화면 생략',e);done()}}
+
+/* ---------- 화면 확대(두 손가락) 막기: 아이폰은 아래 이벤트로 ---------- */
+['gesturestart','gesturechange'].forEach(k=>document.addEventListener(k,e=>e.preventDefault(),{passive:false}));
 
 /* ---------- 연결 ---------- */
 if(team){const _h=window.v19home;window.v19home=function(){const r=_h.apply(this,arguments);try{home()}catch(e){console.warn(e)}return r};
   const _v=window.v19view;window.v19view=function(v){const r=_v.apply(this,arguments);if(v==='home'){try{load();mgrPop()}catch(e){}}return r};
-  if(v19splashNeeded()&&nyOn())sunShow();v19home();load(true);
+  if(nyOn()&&!store.get('ms_ny_in_'+today()))sunShow();v19home();load(true);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(mgrPop,1500);
   const a=new URLSearchParams(location.search).get('hzact');if(a&&isMgr()&&/^H-\d{2}-\d{3,5}$/.test(a)){popShown=true;const u=new URL(location.href);u.searchParams.delete('hzact');history.replaceState(null,'',u.href);setTimeout(()=>actOpen(a),600)}}
 
